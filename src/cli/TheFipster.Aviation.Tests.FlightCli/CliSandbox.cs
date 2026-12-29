@@ -31,6 +31,20 @@ namespace TheFipster.Aviation.Tests.FlightCli
             return path;
         }
 
+        /// <summary>
+        /// Copies the sample flights and airports, laid out like the pilot's data root.
+        /// </summary>
+        public void AddSamples(params string[] dataRoot)
+        {
+            var samples = Path.Combine(AppContext.BaseDirectory, "Samples");
+            foreach (var file in Directory.GetFiles(samples, "*", SearchOption.AllDirectories))
+            {
+                var target = PathTo([.. dataRoot, Path.GetRelativePath(samples, file)]);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Copy(file, target);
+            }
+        }
+
         public string AddSettings(object settings, string filename = DefaultSettingsFile)
             => AddFile(JsonSerializer.Serialize(settings), filename);
 
