@@ -116,7 +116,7 @@ namespace TheFipster.Aviation.CoreCli
             return flightPath;
         }
 
-        public string CreateInitFile(string flightPath, Leg leg, DateTime? utcDate = null)
+        public string CreateInitFile(string flightPath, Leg leg)
         {
             var createdFilename = $"{leg.From} - {leg.To} - Created.txt";
             var createdFile = Path.Combine(flightPath, createdFilename);
@@ -124,10 +124,7 @@ namespace TheFipster.Aviation.CoreCli
             if (!File.Exists(createdFile))
                 File.Create(createdFile).Dispose();
 
-            if (utcDate == null)
-                utcDate = DateTime.UtcNow;
-
-            var timeCreated = utcDate.Value.ToString(
+            var timeCreated = DateTime.UtcNow.ToString(
                 "yyyy-MM-ddTHH:mm:ssZ",
                 CultureInfo.InvariantCulture);
 
