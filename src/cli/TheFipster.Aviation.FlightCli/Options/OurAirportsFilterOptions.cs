@@ -4,7 +4,7 @@ using TheFipster.Aviation.FlightCli.Abstractions;
 namespace TheFipster.Aviation.FlightCli.Options
 {
     [Verb("ourairports", HelpText = "Reads in the OurAirport csv files and outputs a filtered combined json file.")]
-    public class OurAirportsFilterOptions : IOptions
+    public class OurAirportsFilterOptions : CommandOptions
     {
         [Option('i', "import", Required = true, HelpText = "Folder containing the OurAirport csv files.")]
         public string? ImportFolder { get; set; }

@@ -1,7 +1,6 @@
 ﻿using TheFipster.Aviation.CoreCli;
 using TheFipster.Aviation.Domain;
 using TheFipster.Aviation.Domain.BlackBox;
-using TheFipster.Aviation.Domain.Exceptions;
 using TheFipster.Aviation.FlightCli.Abstractions;
 using TheFipster.Aviation.FlightCli.Options;
 using TheFipster.Aviation.Modules.BlackBox;
@@ -21,14 +20,13 @@ namespace TheFipster.Aviation.FlightCli.Commands
             finder = new FlightFinder();
         }
 
-        public void Run(BlackboxRecorderOptions options, IConfig config)
-        {
-            if (config == null)
-                throw new MissingConfigException("No config available.");
+        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder];
 
+        public void Run(BlackboxRecorderOptions options, Settings settings)
+        {
             Record(options.DepartureAirport, options.ArrivalAirport);
 
-            var folder = finder.GetFlightFolder(config.FlightsFolder, options.DepartureAirport, options.ArrivalAirport);
+            var folder = finder.GetFlightFolder(settings.FlightsFolder, options.DepartureAirport, options.ArrivalAirport);
             blackboxOps.WriteJson(folder, flight);
             blackboxOps.WriteCsv(folder, flight);
         }

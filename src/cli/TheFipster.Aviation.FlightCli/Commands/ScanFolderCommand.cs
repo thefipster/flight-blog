@@ -1,18 +1,21 @@
 ﻿using TheFipster.Aviation.CoreCli;
 using TheFipster.Aviation.Domain.Enums;
+using TheFipster.Aviation.FlightCli.Abstractions;
 using TheFipster.Aviation.FlightCli.Extensions;
 using TheFipster.Aviation.FlightCli.Options;
 
 namespace TheFipster.Aviation.FlightCli.Commands
 {
-    internal class ScanFolderCommand
+    internal class ScanFolderCommand : ICommand<ScanFolderOptions>
     {
-        private IConfig config;
+        private Settings settings;
         private ScanFolderOptions options;
 
-        internal void Run(ScanFolderOptions options, IConfig config)
+        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder];
+
+        public void Run(ScanFolderOptions options, Settings settings)
         {
-            this.config = config;
+            this.settings = settings;
             this.options = options;
             var flights = Scan();
             print(flights);
@@ -20,7 +23,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
 
         public Dictionary<string, Dictionary<string, FileTypes>> Scan()
         {
-            var folders = options.GetFlightFolders(config.FlightsFolder);
+            var folders = options.GetFlightFolders(settings.FlightsFolder);
             var flights = new Dictionary<string, Dictionary<string, FileTypes>>();
             foreach (var folder in folders)
             {

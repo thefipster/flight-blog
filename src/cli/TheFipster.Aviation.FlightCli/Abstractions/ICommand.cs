@@ -1,12 +1,20 @@
 ﻿namespace TheFipster.Aviation.FlightCli.Abstractions
 {
-    public interface ICommand<T> where T : IOptions
+    public interface ICommand
     {
-        void Run(T options, IConfig config);
+        /// <summary>
+        /// The settings the command uses, including those of the commands it starts. They are checked before it runs.
+        /// </summary>
+        IEnumerable<Setting> RequiredSettings { get; }
     }
 
-    public interface ICommand<T, Tr> where T : IOptions
+    public interface ICommand<T> : ICommand where T : CommandOptions
     {
-        Tr Run(T options, IConfig config);
+        void Run(T options, Settings settings);
+    }
+
+    public interface ICommand<T, Tr> : ICommand where T : CommandOptions
+    {
+        Tr Run(T options, Settings settings);
     }
 }

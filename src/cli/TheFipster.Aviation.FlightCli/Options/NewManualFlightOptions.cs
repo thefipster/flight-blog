@@ -4,7 +4,7 @@ using TheFipster.Aviation.FlightCli.Abstractions;
 namespace TheFipster.Aviation.FlightCli.Options
 {
     [Verb(Verb, HelpText = Help)]
-    public class NewManualFlightOptions : IOptions
+    public class NewManualFlightOptions : CommandOptions
     {
         public const string Verb = "new";
         public const string Help = "Start a new manual planned flight.";

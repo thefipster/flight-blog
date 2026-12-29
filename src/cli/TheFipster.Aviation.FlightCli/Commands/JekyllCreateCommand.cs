@@ -11,18 +11,17 @@ namespace TheFipster.Aviation.FlightCli.Commands
     /// </summary>
     internal class JekyllCreateCommand : IFlightCommand<JekyllCreateOptions>
     {
-        public void Run(JekyllCreateOptions options, IConfig config)
+        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder, Setting.JekyllFolder, Setting.OurAirportFile];
+
+        public void Run(JekyllCreateOptions options, Settings settings)
         {
             Console.WriteLine("Generating output for Jekyll.");
 
-            if (config == null)
-                throw new MissingConfigException("No config available.");
-
-            var folders = options.GetFlightFolders(config.FlightsFolder);
-            var jekyllExporter = new JekyllExporter(config.JekyllFolder, config.OurAirportFile);
+            var folders = options.GetFlightFolders(settings.FlightsFolder);
+            var jekyllExporter = new JekyllExporter(settings.JekyllFolder, settings.OurAirportFile);
 
             Console.WriteLine("Generating combined output.");
-            jekyllExporter.ExportCombined(config.FlightsFolder);
+            jekyllExporter.ExportCombined(settings.FlightsFolder);
 
             Console.WriteLine("Generating per flight output.");
             Parallel.ForEach(folders, folder =>

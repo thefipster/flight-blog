@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using CommandLine;
 using TheFipster.Aviation.FlightCli;
+using TheFipster.Aviation.FlightCli.Abstractions;
 using TheFipster.Aviation.FlightCli.Commands;
 using TheFipster.Aviation.FlightCli.Options;
 
@@ -10,27 +11,28 @@ using TheFipster.Aviation.FlightCli.Options;
 //   , "-w", "400", "-h", "300"
 //args = new[] { "flog", "-d", "RJTT", "-a", "RJBE" };
 
+const int Success = 0;
+const int Failure = 1;
+
 try
 {
-    Run();
-    Console.WriteLine();
-    Console.WriteLine("Finished");
+    return executeCommand(args);
+}
+catch (SettingsException ex)
+{
+    Console.Error.WriteLine();
+    Console.Error.WriteLine(ex.Message);
+    return Failure;
 }
 catch (Exception ex)
 {
-    Console.WriteLine();
-    Console.WriteLine($"Exception");
-    Console.WriteLine();
-    Console.WriteLine(ex.GetType().Name);
-    Console.WriteLine(ex.Message);
-    Console.Write(ex.StackTrace);
-    Console.WriteLine();
-}
-
-void Run()
-{
-    IConfig config = new HardcodedConfig();
-    executeCommand(args, config);
+    Console.Error.WriteLine();
+    Console.Error.WriteLine("Exception");
+    Console.Error.WriteLine();
+    Console.Error.WriteLine(ex.GetType().Name);
+    Console.Error.WriteLine(ex.Message);
+    Console.Error.WriteLine(ex.StackTrace);
+    return Failure;
 }
 
 static IEnumerable<Type> findTypesByAttribute<T>() where T : Attribute
@@ -47,27 +49,56 @@ static IEnumerable<Type> findTypesByInheritance<T>() where T : class
             yield return type;
 }
 
-static void executeCommand(string[] args, IConfig config)
+static int executeCommand(string[] args)
 {
     var optionTypes = findTypesByAttribute<VerbAttribute>().OrderBy(x => x.FullName).ToArray();
+    var exitCode = Success;
+
     Parser.Default.ParseArguments(args, optionTypes)
-        .WithParsed<NewManualFlightOptions>(options => { new NewManualFlightCommand().Run(options, config); })
-        .WithParsed<CreateNavigraphFlightOptions>(options => { new CreateNavigraphFlightCommand().Run(options, config); })
+        .WithParsed<NewManualFlightOptions>(options => run(new NewManualFlightCommand(), options))
+        .WithParsed<CreateNavigraphFlightOptions>(options => runWithResult(new CreateNavigraphFlightCommand(), options))
 
-        .WithParsed<NewDispatchFlightOptions>(options => { new NewDispatchFlightCommand().Run(options, config); })
-        .WithParsed<CreateSimbriefFlightOptions>(options => { new CreateSimbriefFlightCommand().Run(options, config); })
+        .WithParsed<NewDispatchFlightOptions>(options => run(new NewDispatchFlightCommand(), options))
+        .WithParsed<CreateSimbriefFlightOptions>(options => runWithResult(new CreateSimbriefFlightCommand(), options))
 
-        .WithParsed<BlackboxRecorderOptions>(options => { new BlackboxRecorderCommand().Run(options, config); })
+        .WithParsed<BlackboxRecorderOptions>(options => run(new BlackboxRecorderCommand(), options))
 
-        .WithParsed<ImportCollectorOptions>(options => { new ImportCollectorCommand().Run(options, config); })
-        .WithParsed<ImportCombinerOptions>(options => { new ImportCombinerCommand().Run(options, config); })
-        .WithParsed<ImportProcessorOptions>(options => { new ImportProcessorCommand().Run(options, config); })
+        .WithParsed<ImportCollectorOptions>(options => run(new ImportCollectorCommand(), options))
+        .WithParsed<ImportCombinerOptions>(options => run(new ImportCombinerCommand(), options))
+        .WithParsed<ImportProcessorOptions>(options => run(new ImportProcessorCommand(), options))
 
-        .WithParsed<JekyllCreateOptions>(options => { new JekyllCreateCommand().Run(options, config); })
-        .WithParsed<JekyllBuildOptions>(options => { new JekyllBuildCommand().Run(options, config); })
+        .WithParsed<JekyllCreateOptions>(options => run(new JekyllCreateCommand(), options))
+        .WithParsed<JekyllBuildOptions>(options => run(new JekyllBuildCommand(), options))
 
-        .WithParsed<OurAirportsFilterOptions>(options => { new OurAirportsFilterCommand().Run(options, config); })
-        .WithParsed<ScanFolderOptions>(options => { new ScanFolderCommand().Run(options, config); })
+        .WithParsed<OurAirportsFilterOptions>(options => run(new OurAirportsFilterCommand(), options))
+        .WithParsed<ScanFolderOptions>(options => run(new ScanFolderCommand(), options))
 
-        .WithNotParsed(_ => Console.WriteLine());
+        .WithNotParsed(errors => exitCode = errors.IsHelp() || errors.IsVersion() ? Success : Failure);
+
+    return exitCode;
+}
+
+static void run<T>(ICommand<T> command, T options) where T : CommandOptions
+{
+    command.Run(options, prepareSettings(command, options));
+    printFinished();
+}
+
+static void runWithResult<T, Tr>(ICommand<T, Tr> command, T options) where T : CommandOptions
+{
+    command.Run(options, prepareSettings(command, options));
+    printFinished();
+}
+
+static Settings prepareSettings(ICommand command, CommandOptions options)
+{
+    var settings = new Settings(options.SettingsFile);
+    settings.Check(command.RequiredSettings);
+    return settings;
+}
+
+static void printFinished()
+{
+    Console.WriteLine();
+    Console.WriteLine("Finished");
 }

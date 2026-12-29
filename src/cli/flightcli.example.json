@@ -1,0 +1,24 @@
+{
+  // Copy this file to flightcli.json, which is git-ignored, and fill in your values.
+  // Relative paths start at the folder of the settings file.
+
+  // Folder that contains the flight data.
+  "DataRoot": "D:/aviation",
+
+  // Derived from the data root. Uncomment one to put it somewhere else.
+  // "FlightsFolder": "D:/aviation/Worldtour/Flights",
+  // "OurAirportFile": "D:/aviation/Data/OurAirports/export/ourairports.json",
+  // "NavigraphFolder": "D:/aviation/Data/Navigraph",
+
+  // Folder where the simulator puts the screenshots.
+  "ScreenshotFolder": "",
+
+  // SimToolkitPro database, usually called userdata.db.
+  "SimToolkitProDatabaseFile": "",
+
+  // Folder of the Jekyll site.
+  "JekyllFolder": "../flog",
+
+  // Pilot ID of your Simbrief account.
+  "SimbriefPilotId": ""
+}

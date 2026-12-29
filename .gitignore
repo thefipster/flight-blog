@@ -7,7 +7,12 @@
 *.sln.docstates
 .vscode
 .vagrant
+
+# Local settings of the CLI
+flightcli.json
+# Predecessor of flightcli.json; an old copy still contains the pilot ID
 HardcodedConfig.cs
+
 # Build results
 
 [Dd]ebug/

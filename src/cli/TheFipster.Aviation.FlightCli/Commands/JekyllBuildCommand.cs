@@ -6,38 +6,29 @@ namespace TheFipster.Aviation.FlightCli.Commands
 {
     public class JekyllBuildCommand : ICommand<JekyllBuildOptions>
     {
-        private IConfig config;
+        public IEnumerable<Setting> RequiredSettings => [Setting.JekyllFolder];
 
-        public void Run(JekyllBuildOptions options, IConfig config)
+        public void Run(JekyllBuildOptions options, Settings settings)
         {
             Console.WriteLine(JekyllBuildOptions.Welcome);
             Console.WriteLine();
 
-            this.config = Guard.EnsureConfig(config);
-            runTerminalCommand("npm run build");
+            runTerminalCommand("npm run build", settings.JekyllFolder);
         }
 
-        private void runTerminalCommand(string command, string message = null)
+        private static void runTerminalCommand(string command, string workingDirectory)
         {
-            if (!string.IsNullOrWhiteSpace(message))
-                Console.WriteLine(message);
+            var startInfo = new ProcessStartInfo("cmd.exe", $"/c {command}")
+            {
+                WorkingDirectory = workingDirectory,
+                UseShellExecute = false
+            };
 
-            Process cmd = new Process();
-            cmd.StartInfo.FileName = "cmd.exe";
-            cmd.StartInfo.WorkingDirectory = config.JekyllFolder;
-            cmd.StartInfo.RedirectStandardInput = true;
-            cmd.StartInfo.RedirectStandardOutput = true;
-            cmd.StartInfo.CreateNoWindow = true;
-            cmd.StartInfo.UseShellExecute = false;
-            cmd.Start();
-
-            cmd.StandardInput.WriteLine(command);
-            cmd.StandardInput.Flush();
-            cmd.StandardInput.Close();
+            using var cmd = Process.Start(startInfo)!;
             cmd.WaitForExit();
-            Console.WriteLine();
-            Console.WriteLine(cmd.StandardOutput.ReadToEnd());
-            Console.WriteLine();
+
+            if (cmd.ExitCode != 0)
+                throw new ApplicationException($"'{command}' failed with exit code {cmd.ExitCode}.");
         }
     }
 }

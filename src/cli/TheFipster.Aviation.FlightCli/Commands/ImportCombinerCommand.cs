@@ -37,10 +37,12 @@ namespace TheFipster.Aviation.FlightCli.Commands
             simbriefKmlRawReader = new JsonReader<SimbriefKmlRaw>();
         }
 
-        public void Run(ImportCombinerOptions options, IConfig config)
+        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder];
+
+        public void Run(ImportCombinerOptions options, Settings settings)
         {
             Console.WriteLine(ImportCombinerOptions.Welcome);
-            var folders = options.GetFlightFolders(config.FlightsFolder);
+            var folders = options.GetFlightFolders(settings.FlightsFolder);
             foreach (var folder in folders)
             {
                 Console.WriteLine("\t" + folder);

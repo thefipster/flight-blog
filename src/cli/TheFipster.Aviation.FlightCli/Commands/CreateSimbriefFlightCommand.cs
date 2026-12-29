@@ -21,10 +21,11 @@ namespace TheFipster.Aviation.FlightCli.Commands
             simbriefWriter = new JsonWriter<SimbriefImport>();
         }
 
-        public Leg Run(CreateSimbriefFlightOptions options, IConfig config)
+        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder, Setting.SimbriefPilotId];
+
+        public Leg Run(CreateSimbriefFlightOptions options, Settings settings)
         {
             Console.WriteLine(CreateSimbriefFlightOptions.Welcome);
-            Guard.EnsureConfig(config);
 
             Process.Start("chrome.exe", "https://dispatch.simbrief.com/options/new");
 
@@ -34,7 +35,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
                 Console.WriteLine("Please file the flight plan and press ENTER when it is created.");
                 Console.ReadLine();
 
-                flightPlan = downloader.DownloadJson(config.SimbriefPilotId);
+                flightPlan = downloader.DownloadJson(settings.SimbriefPilotId);
                 var msg = $"Found flight: {flightPlan.Origin.IcaoCode} - {flightPlan.Destination.IcaoCode}. Is this correct?";
                 var confirmation = StdOut.YesNoDecision(msg, false);
                 if (confirmation)
@@ -44,12 +45,12 @@ namespace TheFipster.Aviation.FlightCli.Commands
             Console.WriteLine();
             Console.WriteLine($"Your chosen flight plan will be from {flightPlan.Origin.IcaoCode} to {flightPlan.Destination.IcaoCode}");
 
-            var flightNo = Directory.GetDirectories(config.FlightsFolder).Count() + 1;
+            var flightNo = Directory.GetDirectories(settings.FlightsFolder).Count() + 1;
             Leg leg = new Leg(flightNo, flightPlan.Origin.IcaoCode, flightPlan.Destination.IcaoCode);
 
-            var flightPath = fileOperations.CreateFlightFolder(config.FlightsFolder, leg);
-            downloader.DownloadXml(flightPath, config.SimbriefPilotId);
-            downloader.DownloadJson(flightPath, config.SimbriefPilotId);
+            var flightPath = fileOperations.CreateFlightFolder(settings.FlightsFolder, leg);
+            downloader.DownloadXml(flightPath, settings.SimbriefPilotId);
+            downloader.DownloadJson(flightPath, settings.SimbriefPilotId);
             downloader.DownloadKml(flightPath);
             downloader.DownloadMaps(flightPath);
             downloader.DownloadPdf(flightPath);

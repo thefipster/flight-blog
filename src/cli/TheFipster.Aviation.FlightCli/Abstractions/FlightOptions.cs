@@ -2,7 +2,7 @@
 
 namespace TheFipster.Aviation.FlightCli.Abstractions
 {
-    public class FlightOptions : IOptions
+    public class FlightOptions : CommandOptions
     {
         public FlightOptions()
         {
