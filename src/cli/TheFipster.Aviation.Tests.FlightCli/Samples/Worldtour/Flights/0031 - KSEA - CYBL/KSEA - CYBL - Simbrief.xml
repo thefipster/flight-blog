@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OFP>
+  <params>
+    <time_generated>1657720758</time_generated>
+    <airac>2206</airac>
+    <units>kgs</units>
+  </params>
+  <general>
+    <icao_airline>FIP</icao_airline>
+    <flight_number>0031</flight_number>
+    <costindex>5</costindex>
+    <initial_altitude>30000</initial_altitude>
+    <gc_distance>191</gc_distance>
+    <route_distance>194</route_distance>
+    <air_distance>192</air_distance>
+    <total_burn>1413</total_burn>
+    <passengers>69</passengers>
+    <route>SEA8 SEA DCT ORCUS DCT CFQWB DCT YYJ DCT ARRUE DCT</route>
+  </general>
+  <origin>
+    <icao_code>KSEA</icao_code>
+    <iata_code>SEA</iata_code>
+    <elevation>432</elevation>
+    <pos_lat>47.449889</pos_lat>
+    <pos_long>-122.311778</pos_long>
+    <name>SEATTLE-TACOMA INTL</name>
+    <plan_rwy>34R</plan_rwy>
+  </origin>
+  <destination>
+    <icao_code>CYBL</icao_code>
+    <iata_code>YBL</iata_code>
+    <elevation>357</elevation>
+    <pos_lat>49.952042</pos_lat>
+    <pos_long>-125.273053</pos_long>
+    <name>CAMPBELL RIVER</name>
+    <plan_rwy>30</plan_rwy>
+  </destination>
+  <alternate>
+    <icao_code>CYVR</icao_code>
+    <iata_code>YVR</iata_code>
+    <elevation>13</elevation>
+    <pos_lat>49.194697</pos_lat>
+    <pos_long>-123.183969</pos_long>
+    <name>VANCOUVER INTL</name>
+    <plan_rwy>26L</plan_rwy>
+  </alternate>
+  <fuel>
+    <taxi>230</taxi>
+    <enroute_burn>1413</enroute_burn>
+    <plan_takeoff>9827</plan_takeoff>
+    <plan_ramp>10057</plan_ramp>
+    <plan_landing>8414</plan_landing>
+  </fuel>
+</OFP>

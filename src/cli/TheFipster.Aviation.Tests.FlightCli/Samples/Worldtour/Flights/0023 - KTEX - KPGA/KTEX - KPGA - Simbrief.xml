@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OFP>
+  <params>
+    <time_generated>1652453763</time_generated>
+    <airac>2204</airac>
+    <units>kgs</units>
+  </params>
+  <general>
+    <icao_airline>FIP</icao_airline>
+    <flight_number>0023</flight_number>
+    <costindex>21</costindex>
+    <initial_altitude>36000</initial_altitude>
+    <gc_distance>180</gc_distance>
+    <route_distance>217</route_distance>
+    <air_distance>253</air_distance>
+    <total_burn>1397</total_burn>
+    <passengers>45</passengers>
+    <route>DCT ETL DCT DVC</route>
+  </general>
+  <origin>
+    <icao_code>KTEX</icao_code>
+    <iata_code>TEX</iata_code>
+    <elevation>9070</elevation>
+    <pos_lat>37.953806</pos_lat>
+    <pos_long>-107.908750</pos_long>
+    <name>TELLURIDE REGL</name>
+    <plan_rwy>09</plan_rwy>
+  </origin>
+  <destination>
+    <icao_code>KPGA</icao_code>
+    <iata_code>PGA</iata_code>
+    <elevation>4317</elevation>
+    <pos_lat>36.926069</pos_lat>
+    <pos_long>-111.448350</pos_long>
+    <name>PAGE MUN</name>
+    <plan_rwy>33</plan_rwy>
+  </destination>
+  <alternate>
+    <icao_code>KPHX</icao_code>
+    <iata_code>PHX</iata_code>
+    <elevation>1135</elevation>
+    <pos_lat>33.434278</pos_lat>
+    <pos_long>-112.011583</pos_long>
+    <name>PHOENIX SKY HARBOR INTL</name>
+    <plan_rwy>08</plan_rwy>
+  </alternate>
+  <fuel>
+    <taxi>230</taxi>
+    <enroute_burn>1397</enroute_burn>
+    <plan_takeoff>4156</plan_takeoff>
+    <plan_ramp>4386</plan_ramp>
+    <plan_landing>2759</plan_landing>
+  </fuel>
+</OFP>

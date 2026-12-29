@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OFP>
+  <params>
+    <time_generated>1642011056</time_generated>
+    <airac>2113</airac>
+    <units>kgs</units>
+  </params>
+  <general>
+    <icao_airline>FWT</icao_airline>
+    <flight_number>0002</flight_number>
+    <costindex>12</costindex>
+    <initial_altitude>36000</initial_altitude>
+    <gc_distance>242</gc_distance>
+    <route_distance>284</route_distance>
+    <air_distance>282</air_distance>
+    <total_burn>1746</total_burn>
+    <passengers>136</passengers>
+    <route>CPT3F CPT UL9 KENET N14 MEDOG L18 ABLIN ABLI2L</route>
+  </general>
+  <origin>
+    <icao_code>EGLL</icao_code>
+    <iata_code>LHR</iata_code>
+    <elevation>83</elevation>
+    <pos_lat>51.477500</pos_lat>
+    <pos_long>-0.461389</pos_long>
+    <name>HEATHROW</name>
+    <plan_rwy>27R</plan_rwy>
+  </origin>
+  <destination>
+    <icao_code>EIDW</icao_code>
+    <iata_code>DUB</iata_code>
+    <elevation>242</elevation>
+    <pos_lat>53.421389</pos_lat>
+    <pos_long>-6.270000</pos_long>
+    <name>DUBLIN INTL</name>
+    <plan_rwy>28L</plan_rwy>
+  </destination>
+  <alternate>
+    <icao_code>EGGP</icao_code>
+    <iata_code>LPL</iata_code>
+    <elevation>81</elevation>
+    <pos_lat>53.333611</pos_lat>
+    <pos_long>-2.849722</pos_long>
+    <name>LIVERPOOL</name>
+    <plan_rwy>27</plan_rwy>
+  </alternate>
+  <fuel>
+    <taxi>230</taxi>
+    <enroute_burn>1746</enroute_burn>
+    <plan_takeoff>4455</plan_takeoff>
+    <plan_ramp>4685</plan_ramp>
+    <plan_landing>2709</plan_landing>
+  </fuel>
+</OFP>
