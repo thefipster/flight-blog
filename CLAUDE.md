@@ -11,7 +11,6 @@ log).
     `Commands/*Command.cs`, wired up by hand in `Program.cs`.
   - `TheFipster.Aviation.Modules.*`: one project per data source or output
   - `TheFipster.Aviation.CoreCli`: shared file, JSON and GPS helpers; `TheFipster.Aviation.Domain`: models
-  - `TheFipster.Aviation.DirtyLittleHelper`: scratch console app for one-off jobs
 - `src/flog/`: the Jekyll site. JavaScript sources are in `_scripts/`, Sass in `_styles/`.
 - `docs/`: screenshots used by the README
 
@@ -20,7 +19,7 @@ log).
 CLI, from `src/cli/`:
 
 ```sh
-dotnet build TheFipster.Aviation.FlightCli                          # needs HardcodedConfig.cs, see below
+dotnet build aviation.sln                                           # needs HardcodedConfig.cs, see below
 dotnet test TheFipster.Aviation.Tests.Common.CoreCli                # works in a fresh checkout
 dotnet run --project TheFipster.Aviation.FlightCli -- <verb>        # --help lists the verbs
 ```
@@ -37,10 +36,6 @@ npm run dev      # watch and serve
   worktree doesn't compile without it. Copy `HardcodedConfig.cs.template` next to itself without the `.template` suffix,
   uncomment it and rename `PilotId` to `SimbriefPilotId`; the template lags behind `IConfig.cs`. Keep the real file out of
   git.
-- **`aviation.sln`** only builds where the MSFS SDK is installed at the path hard-coded in
-  `TheFipster.Aviation.Modules.SimConnectClient.csproj`. Elsewhere, build single projects. `DirtyLittleHelper` needs the
-  SDK too; `FlightCli` doesn't.
-- **`Modules.FlightPlan`** is not in the solution and doesn't compile.
 
 ## Rules for this repository
 
