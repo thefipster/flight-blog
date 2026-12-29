@@ -32,17 +32,47 @@ namespace TheFipster.Aviation.Tests.FlightCli
             result.Output.Should().Contain("Couldn't find flight from EDDL to EDDF").And.NotContain("Finished");
         }
 
-        [Theory]
-        [InlineData("exit 0", true)]
-        [InlineData("exit 3", false)]
-        public void SiteBuild_PassesOnTheResultOfNpm(string buildScript, bool succeeds)
+        [Fact]
+        public void ProcessingANamedFlightWithoutImport_Fails()
         {
-            sandbox.AddFile($$"""{ "scripts": { "build": "{{buildScript}}" } }""", "site", "package.json");
-            sandbox.AddSettings(new { JekyllFolder = "site" });
+            addFlightWithoutImport();
+
+            var result = sandbox.Run("process", "-d", "EDDL", "-a", "EDDF");
+
+            result.ExitCode.Should().NotBe(0);
+            result.Output.Should().NotContain("Finished");
+        }
+
+        [Fact]
+        public void ProcessingAllFlights_SkipsThoseWithoutImport()
+        {
+            addFlightWithoutImport();
+
+            var result = sandbox.Run("process");
+
+            result.ExitCode.Should().Be(0);
+            result.Output.Should().Contain("skipping");
+        }
+
+        [Fact]
+        public void SuccessfulSiteBuild_ReturnsZero()
+        {
+            addSite(buildScript: "exit 0");
 
             var result = sandbox.Run("jekyll");
 
-            (result.ExitCode == 0).Should().Be(succeeds, result.Output);
+            result.ExitCode.Should().Be(0, result.Output);
+        }
+
+        [Fact]
+        public void FailedSiteBuild_ReturnsNonZero()
+        {
+            addSite(buildScript: "exit 3");
+
+            var result = sandbox.Run("jekyll");
+
+            result.ExitCode.Should().NotBe(0);
+            result.Output.Should().Contain("failed with exit code 3").And.NotContain("Finished");
         }
 
         [Theory]
@@ -54,6 +84,19 @@ namespace TheFipster.Aviation.Tests.FlightCli
             var result = sandbox.Run(argument);
 
             (result.ExitCode == 0).Should().Be(succeeds, result.Output);
+        }
+
+        private void addFlightWithoutImport()
+        {
+            sandbox.AddFolder("tour", "Worldtour", "Flights", "0001 - EDDL - EDDF");
+            sandbox.AddFile("[]", "tour", "Data", "OurAirports", "export", "ourairports.json");
+            sandbox.AddSettings(new { DataRoot = "tour" });
+        }
+
+        private void addSite(string buildScript)
+        {
+            sandbox.AddFile($$"""{ "scripts": { "build": "{{buildScript}}" } }""", "site", "package.json");
+            sandbox.AddSettings(new { JekyllFolder = "site" });
         }
     }
 }

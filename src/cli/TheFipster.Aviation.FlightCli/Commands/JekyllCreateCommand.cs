@@ -1,5 +1,4 @@
-﻿using TheFipster.Aviation.Domain.Exceptions;
-using TheFipster.Aviation.FlightCli.Abstractions;
+﻿using TheFipster.Aviation.FlightCli.Abstractions;
 using TheFipster.Aviation.FlightCli.Extensions;
 using TheFipster.Aviation.FlightCli.Options;
 using TheFipster.Aviation.Modules.Jekyll;
@@ -32,7 +31,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
                     jekyllExporter.ExportFlight(folder);
                     Console.WriteLine($"\t {folder}");
                 }
-                catch (FileNotFoundException)
+                catch (FileNotFoundException) when (!options.HasFlight())
                 {
                     Console.WriteLine($"\t {folder} - skipping, files missing");
                 }

@@ -64,7 +64,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
 
                     flightWriter.Write(flight, folder, true);
                 }
-                catch (FileNotFoundException)
+                catch (FileNotFoundException) when (!options.HasFlight())
                 {
                     StdOut.Write(2, Emoji.YellowCircle, "skipping, there is no flight file");
                 }

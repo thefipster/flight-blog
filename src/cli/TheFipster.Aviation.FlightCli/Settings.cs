@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using System.Text.Json;
+using Microsoft.Extensions.Configuration;
 
 namespace TheFipster.Aviation.FlightCli
 {
@@ -17,7 +18,7 @@ namespace TheFipster.Aviation.FlightCli
         /// <param name="settingsFile">Path of the settings file; null to search for the default one.</param>
         public Settings(string? settingsFile)
         {
-            file = new Lazy<string>(() => settingsFile == null ? findDefaultFile() : Path.GetFullPath(settingsFile));
+            file = new Lazy<string>(() => settingsFile == null ? findDefaultFile() : getPassedFile(settingsFile));
             values = new Lazy<IConfiguration>(() => load(file.Value));
         }
 
@@ -78,6 +79,11 @@ namespace TheFipster.Aviation.FlightCli
                 ? $" (derived from '{Setting.DataRoot.Name}' in {file.Value})"
                 : $" (set in {file.Value})";
 
+        private static string getPassedFile(string settingsFile)
+            => string.IsNullOrWhiteSpace(settingsFile)
+                ? throw new SettingsException("The path passed with --settings is empty.")
+                : Path.GetFullPath(settingsFile);
+
         private static string findDefaultFile()
         {
             var currentFolder = Directory.GetCurrentDirectory();
@@ -98,11 +104,17 @@ namespace TheFipster.Aviation.FlightCli
 
             try
             {
-                return new ConfigurationBuilder().AddJsonFile(file).Build();
+                // AddJsonFile would ignore hidden files and those starting with a dot
+                using var stream = File.OpenRead(file);
+                return new ConfigurationBuilder().AddJsonStream(stream).Build();
             }
-            catch (InvalidDataException ex)
+            catch (Exception ex) when (ex is JsonException or FormatException)
             {
-                throw new SettingsException($"The settings file {file} isn't valid JSON. {ex.InnerException?.Message}", ex);
+                throw new SettingsException($"The settings file {file} isn't valid JSON. {ex.Message}", ex);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw new SettingsException($"The settings file {file} can't be read. {ex.Message}", ex);
             }
         }
     }

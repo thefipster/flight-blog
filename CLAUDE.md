@@ -36,7 +36,7 @@ npm run dev      # watch and serve
   the build or the tests. Copy `src/cli/flightcli.example.json` to `src/cli/flightcli.json` and fill it in. The CLI
   searches it in the current folder and its parents, or takes its path with `--settings <path>`.
 - **`TheFipster.Aviation.Tests.FlightCli`** runs the CLI as a process against a temporary folder with its own settings
-  file, and checks output, files and exit code.
+  file, and checks output, files and exit code. The site build tests need `npm` on the PATH.
 
 ## Rules for this repository
 

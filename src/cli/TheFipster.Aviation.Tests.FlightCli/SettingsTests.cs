@@ -54,6 +54,39 @@ namespace TheFipster.Aviation.Tests.FlightCli
         }
 
         [Fact]
+        public void EmptySettingsPath_FailsWithoutStackTrace()
+        {
+            var result = sandbox.Run("scan", "--settings", "");
+
+            result.ExitCode.Should().NotBe(0);
+            result.Output.Should().Contain("--settings").And.NotContain("   at ");
+        }
+
+        [Fact]
+        public void UnreadableSettingsFile_FailsAndNamesTheFile()
+        {
+            var file = sandbox.AddSettings(new { DataRoot = "tour" });
+            using var locked = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.None);
+
+            var result = sandbox.Run("scan");
+
+            result.ExitCode.Should().NotBe(0);
+            result.Output.Should().Contain(file).And.NotContain("   at ");
+        }
+
+        [Fact]
+        public void DotPrefixedSettingsFile_IsRead()
+        {
+            sandbox.AddFolder("tour", "Worldtour", "Flights", FlightName);
+            sandbox.AddSettings(new { DataRoot = "tour" }, ".flightcli.json");
+
+            var result = sandbox.Run("scan", "--settings", ".flightcli.json");
+
+            result.ExitCode.Should().Be(0);
+            result.Output.Should().Contain(FlightName);
+        }
+
+        [Fact]
         public void DefaultSettingsFile_IsFoundFromSubfolders()
         {
             sandbox.AddFolder("tour", "Worldtour", "Flights", FlightName);
