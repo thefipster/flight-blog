@@ -1,0 +1,102 @@
+using FluentAssertions;
+
+namespace TheFipster.Aviation.Tests.FlightCli
+{
+    public class ExitCodeTests : IDisposable
+    {
+        private readonly CliSandbox sandbox = new();
+
+        public void Dispose() => sandbox.Dispose();
+
+        [Fact]
+        public void SuccessfulCommand_ReturnsZero()
+        {
+            sandbox.AddFolder("tour", "Worldtour", "Flights");
+            sandbox.AddSettings(new { DataRoot = "tour" });
+
+            var result = sandbox.Run("scan");
+
+            result.ExitCode.Should().Be(0);
+            result.Output.Should().Contain("Finished");
+        }
+
+        [Fact]
+        public void FailedCommand_ReturnsNonZero()
+        {
+            sandbox.AddFolder("tour", "Worldtour", "Flights");
+            sandbox.AddSettings(new { DataRoot = "tour" });
+
+            var result = sandbox.Run("scan", "-d", "EDDL", "-a", "EDDF");
+
+            result.ExitCode.Should().NotBe(0);
+            result.Output.Should().Contain("Couldn't find flight from EDDL to EDDF").And.NotContain("Finished");
+        }
+
+        [Fact]
+        public void ProcessingANamedFlightWithoutImport_Fails()
+        {
+            addFlightWithoutImport();
+
+            var result = sandbox.Run("process", "-d", "EDDL", "-a", "EDDF");
+
+            result.ExitCode.Should().NotBe(0);
+            result.Output.Should().NotContain("Finished");
+        }
+
+        [Fact]
+        public void ProcessingAllFlights_SkipsThoseWithoutImport()
+        {
+            addFlightWithoutImport();
+
+            var result = sandbox.Run("process");
+
+            result.ExitCode.Should().Be(0);
+            result.Output.Should().Contain("skipping");
+        }
+
+        [Fact]
+        public void SuccessfulSiteBuild_ReturnsZero()
+        {
+            addSite(buildScript: "exit 0");
+
+            var result = sandbox.Run("jekyll");
+
+            result.ExitCode.Should().Be(0, result.Output);
+        }
+
+        [Fact]
+        public void FailedSiteBuild_ReturnsNonZero()
+        {
+            addSite(buildScript: "exit 3");
+
+            var result = sandbox.Run("jekyll");
+
+            result.ExitCode.Should().NotBe(0);
+            result.Output.Should().Contain("failed with exit code 3").And.NotContain("Finished");
+        }
+
+        [Theory]
+        [InlineData("--help", true)]
+        [InlineData("--version", true)]
+        [InlineData("nonsense", false)]
+        public void ArgumentsWithoutCommand_FailUnlessHelpWasAskedFor(string argument, bool succeeds)
+        {
+            var result = sandbox.Run(argument);
+
+            (result.ExitCode == 0).Should().Be(succeeds, result.Output);
+        }
+
+        private void addFlightWithoutImport()
+        {
+            sandbox.AddFolder("tour", "Worldtour", "Flights", "0001 - EDDL - EDDF");
+            sandbox.AddFile("[]", "tour", "Data", "OurAirports", "export", "ourairports.json");
+            sandbox.AddSettings(new { DataRoot = "tour" });
+        }
+
+        private void addSite(string buildScript)
+        {
+            sandbox.AddFile($$"""{ "scripts": { "build": "{{buildScript}}" } }""", "site", "package.json");
+            sandbox.AddSettings(new { JekyllFolder = "site" });
+        }
+    }
+}

@@ -7,25 +7,16 @@ namespace TheFipster.Aviation.FlightCli.Commands
 {
     public class NewDispatchFlightCommand : ICommand<NewDispatchFlightOptions>
     {
-        public void Run(NewDispatchFlightOptions options, IConfig config)
+        public IEnumerable<Setting> RequiredSettings => [.. new CreateSimbriefFlightCommand().RequiredSettings, .. FlightPipeline.RequiredSettings];
+
+        public void Run(NewDispatchFlightOptions options, Settings settings)
         {
             Console.WriteLine(NewDispatchFlightOptions.Welcome);
-            Guard.EnsureConfig(config);
 
             // initiate the flight by downloading the latest simbrief dispatch
-            var leg = CommandRunner.ExecuteCommand<CreateSimbriefFlightCommand, CreateSimbriefFlightOptions, Leg>();
+            var leg = CommandRunner.ExecuteCommand<CreateSimbriefFlightCommand, CreateSimbriefFlightOptions, Leg>(settings);
 
-            // record the flight
-            CommandRunner.ExecuteRequiredFlightCommand<BlackboxRecorderCommand, BlackboxRecorderOptions>(leg.From, leg.To);
-
-            // get everything together
-            CommandRunner.ExecuteRequiredFlightCommand<ImportCollectorCommand, ImportCollectorOptions>(leg.From, leg.To);
-            CommandRunner.ExecuteGenericFlightCommand<ImportCombinerCommand, ImportCombinerOptions>(leg.From, leg.To);
-            CommandRunner.ExecuteGenericFlightCommand<ImportProcessorCommand, ImportProcessorOptions>(leg.From, leg.To);
-
-            // generate the flog
-            CommandRunner.ExecuteGenericFlightCommand<JekyllCreateCommand, JekyllCreateOptions>(leg.From, leg.To);
-            CommandRunner.ExecuteCommand<JekyllBuildCommand, JekyllBuildOptions>();
+            FlightPipeline.Run(leg, settings);
         }
     }
 }

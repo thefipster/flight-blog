@@ -17,22 +17,24 @@ namespace TheFipster.Aviation.FlightCli.Commands
             stkpOps = new StkpOps();
         }
 
-        public void Run(ImportCollectorOptions options, IConfig config)
+        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder, Setting.SimToolkitProDatabaseFile, Setting.NavigraphFolder, Setting.ScreenshotFolder];
+
+        public void Run(ImportCollectorOptions options, Settings settings)
         {
             Console.WriteLine(ImportCollectorOptions.Welcome);
 
-            var folder = options.GetFlightFolder(config.FlightsFolder);
+            var folder = options.GetFlightFolder(settings.FlightsFolder);
 
             // simtoolkitpro
-            var stkpFlight = stkpOps.ReadFlight(config.SimToolkitProDatabaseFile, options.DepartureAirport, options.ArrivalAirport);
+            var stkpFlight = stkpOps.ReadFlight(settings.SimToolkitProDatabaseFile, options.DepartureAirport, options.ArrivalAirport);
             stkpOps.WriteFlight(folder, stkpFlight);
 
             // navigraph charts
-            var chartFiles = fileOperations.CollectFiles(config.NavigraphFolder, "*.pdf");
+            var chartFiles = fileOperations.CollectFiles(settings.NavigraphFolder, "*.pdf");
             fileOperations.MoveFiles(chartFiles, folder);
 
             // screenshots
-            var imageFiles = fileOperations.CollectFiles(config.ScreenshotFolder, "*.png");
+            var imageFiles = fileOperations.CollectFiles(settings.ScreenshotFolder, "*.png");
             fileOperations.MoveScreenshots(imageFiles, folder, options.DepartureAirport, options.ArrivalAirport);
         }
     }

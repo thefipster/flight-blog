@@ -1,5 +1,4 @@
-﻿using TheFipster.Aviation.Domain.Exceptions;
-using TheFipster.Aviation.FlightCli.Abstractions;
+﻿using TheFipster.Aviation.FlightCli.Abstractions;
 using TheFipster.Aviation.FlightCli.Extensions;
 using TheFipster.Aviation.FlightCli.Options;
 using TheFipster.Aviation.Modules.Jekyll;
@@ -11,18 +10,17 @@ namespace TheFipster.Aviation.FlightCli.Commands
     /// </summary>
     internal class JekyllCreateCommand : IFlightCommand<JekyllCreateOptions>
     {
-        public void Run(JekyllCreateOptions options, IConfig config)
+        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder, Setting.JekyllFolder, Setting.OurAirportFile];
+
+        public void Run(JekyllCreateOptions options, Settings settings)
         {
             Console.WriteLine("Generating output for Jekyll.");
 
-            if (config == null)
-                throw new MissingConfigException("No config available.");
-
-            var folders = options.GetFlightFolders(config.FlightsFolder);
-            var jekyllExporter = new JekyllExporter(config.JekyllFolder, config.OurAirportFile);
+            var folders = options.GetFlightFolders(settings.FlightsFolder);
+            var jekyllExporter = new JekyllExporter(settings.JekyllFolder, settings.OurAirportFile);
 
             Console.WriteLine("Generating combined output.");
-            jekyllExporter.ExportCombined(config.FlightsFolder);
+            jekyllExporter.ExportCombined(settings.FlightsFolder);
 
             Console.WriteLine("Generating per flight output.");
             Parallel.ForEach(folders, folder =>
@@ -33,7 +31,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
                     jekyllExporter.ExportFlight(folder);
                     Console.WriteLine($"\t {folder}");
                 }
-                catch (FileNotFoundException)
+                catch (FileNotFoundException) when (!options.HasFlight())
                 {
                     Console.WriteLine($"\t {folder} - skipping, files missing");
                 }

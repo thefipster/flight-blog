@@ -19,8 +19,8 @@ log).
 CLI, from `src/cli/`:
 
 ```sh
-dotnet build aviation.sln                                           # needs HardcodedConfig.cs, see below
-dotnet test TheFipster.Aviation.Tests.Common.CoreCli                # works in a fresh checkout
+dotnet build aviation.sln
+dotnet test aviation.sln
 dotnet run --project TheFipster.Aviation.FlightCli -- <verb>        # --help lists the verbs
 ```
 
@@ -32,13 +32,15 @@ npm run build    # JavaScript, fonts, CSS, then Jekyll
 npm run dev      # watch and serve
 ```
 
-- **`HardcodedConfig.cs`** holds the local paths and the Simbrief pilot ID. It is gitignored, so a fresh checkout or
-  worktree doesn't compile without it. Copy `HardcodedConfig.cs.template` next to itself without the `.template` suffix,
-  uncomment it and rename `PilotId` to `SimbriefPilotId`; the template lags behind `IConfig.cs`. Keep the real file out of
-  git.
+- **`flightcli.json`** holds the local paths and the Simbrief pilot ID. It is gitignored; only the commands need it, not
+  the build or the tests. Copy `src/cli/flightcli.example.json` to `src/cli/flightcli.json` and fill it in. The CLI
+  searches it in the current folder and its parents, or takes its path with `--settings <path>`.
+- **`TheFipster.Aviation.Tests.FlightCli`** runs the CLI as a process against a temporary folder with its own settings
+  file, and checks output, files and exit code. The site build tests need `npm` on the PATH.
 
 ## Rules for this repository
 
-- When you change `IConfig.cs`, change `HardcodedConfig.cs.template` with it.
+- When you add or rename a setting in `Setting.cs`, change `flightcli.example.json` and the README with it.
+- A command lists the settings it uses in `RequiredSettings`. They are checked before it runs.
 - The site's flight data is output of `flightcli flog`, and `assets/js` and `assets/css` are output of the npm scripts.
   All of it is gitignored: change the exporter in `Modules.Jekyll`, `_scripts/` or `_styles/` instead.

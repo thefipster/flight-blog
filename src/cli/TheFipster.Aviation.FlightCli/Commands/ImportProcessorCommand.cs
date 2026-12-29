@@ -35,14 +35,15 @@ namespace TheFipster.Aviation.FlightCli.Commands
             stkpOps = new StkpOps();
         }
 
-        public void Run(ImportProcessorOptions options, IConfig config)
+        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder, Setting.OurAirportFile];
+
+        public void Run(ImportProcessorOptions options, Settings settings)
         {
             Console.WriteLine(ImportProcessorOptions.Welcome);
-            Guard.EnsureConfig(config);
 
-            airports = new OurAirportFinder(airportReader, config.OurAirportFile);
+            airports = new OurAirportFinder(airportReader, settings.OurAirportFile);
 
-            var folders = options.GetFlightFolders(config.FlightsFolder);
+            var folders = options.GetFlightFolders(settings.FlightsFolder);
             Parallel.ForEach(folders, folder =>
             {
                 Console.WriteLine("\t" + folder);
@@ -63,7 +64,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
 
                     flightWriter.Write(flight, folder, true);
                 }
-                catch (FileNotFoundException)
+                catch (FileNotFoundException) when (!options.HasFlight())
                 {
                     StdOut.Write(2, Emoji.YellowCircle, "skipping, there is no flight file");
                 }

@@ -15,7 +15,9 @@ namespace TheFipster.Aviation.FlightCli.Commands
         private const string AirportFile = "ourairports.json";
         private const string MetaFile = "airport-meta.json";
 
-        public void Run(OurAirportsFilterOptions options, IConfig config)
+        public IEnumerable<Setting> RequiredSettings => [];
+
+        public void Run(OurAirportsFilterOptions options, Settings settings)
         {
             Console.WriteLine("Executing our airports filter command:");
             Console.WriteLine();

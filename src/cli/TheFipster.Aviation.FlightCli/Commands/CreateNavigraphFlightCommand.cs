@@ -11,7 +11,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
         private readonly FileOperations fileOperations;
         private readonly XmlReader xmlReader;
         private readonly JsonReader<SimbriefKmlRaw> planReander;
-        private IConfig config;
+        private Settings settings;
 
         public CreateNavigraphFlightCommand()
         {
@@ -20,17 +20,19 @@ namespace TheFipster.Aviation.FlightCli.Commands
             planReander = new JsonReader<SimbriefKmlRaw>();
         }
 
-        public Leg Run(CreateNavigraphFlightOptions options, IConfig config)
+        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder, Setting.NavigraphFolder];
+
+        public Leg Run(CreateNavigraphFlightOptions options, Settings settings)
         {
             Console.WriteLine(CreateNavigraphFlightOptions.Welcome);
-            this.config = Guard.EnsureConfig(config);
+            this.settings = settings;
 
             var flightPlanFile = ensureSingleFlightPlan();
             Console.WriteLine();
             Console.WriteLine("Your chosen flight plan will be: " + flightPlanFile);
 
             var leg = createLeg(flightPlanFile);
-            var flightPath = fileOperations.CreateFlightFolder(config.FlightsFolder, leg);
+            var flightPath = fileOperations.CreateFlightFolder(settings.FlightsFolder, leg);
             var newFlightPlan = Path.Combine(flightPath, $"{leg.From} - {leg.To} - Route.kml");
 
             File.Move(flightPlanFile, newFlightPlan);
@@ -42,7 +44,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
             var planJson = xmlReader.ReadToJson(flightPlanFile);
             var plan = planReander.FromText(planJson);
 
-            var flightNo = Directory.GetDirectories(config.FlightsFolder).Count() + 1;
+            var flightNo = Directory.GetDirectories(settings.FlightsFolder).Count() + 1;
             var departure = plan?.Kml?.Document?.Placemark?.FirstOrDefault(x => x.Point != null)?.Name?.ToUpper();
             var arrival = plan?.Kml?.Document?.Placemark?.LastOrDefault(x => x.Point != null)?.Name?.ToUpper();
 
@@ -54,7 +56,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
 
         private string ensureSingleFlightPlan()
         {
-            IEnumerable<string> files = Directory.GetFiles(config.NavigraphFolder, "*.kml");
+            IEnumerable<string> files = Directory.GetFiles(settings.NavigraphFolder, "*.kml");
 
             if (files.Count() == 0)
                 files = scanForFlightPlan();
@@ -69,8 +71,8 @@ namespace TheFipster.Aviation.FlightCli.Commands
         private IEnumerable<string> scanForFlightPlan()
         {
             Console.WriteLine();
-            Console.WriteLine($"There are currently no planned flights, please create a new flight plan at {config.NavigraphFolder}.");
-            var files = fileOperations.ScanForFiles(config.NavigraphFolder, "*.kml");
+            Console.WriteLine($"There are currently no planned flights, please create a new flight plan at {settings.NavigraphFolder}.");
+            var files = fileOperations.ScanForFiles(settings.NavigraphFolder, "*.kml");
             return files;
         }
     }

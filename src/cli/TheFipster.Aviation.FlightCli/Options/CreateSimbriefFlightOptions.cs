@@ -4,7 +4,7 @@ using TheFipster.Aviation.FlightCli.Abstractions;
 namespace TheFipster.Aviation.FlightCli.Options
 {
     [Verb(Verb, HelpText = Help, Hidden = true)]
-    public class CreateSimbriefFlightOptions : IOptions
+    public class CreateSimbriefFlightOptions : CommandOptions
     {
         public const string Verb = "simbrief";
         public const string Help = "Create a flight from the latest dispatched Simbrief flight.";
