@@ -5,19 +5,21 @@ namespace TheFipster.Aviation.Modules.SimToolkitPro.Components
 {
     public class SimToolkitProScanner
     {
-        public LogbookStats Scan(SimToolkitProFlight? simToolkitPro)
+        public LogbookStats Scan(SimToolkitProFlight simToolkitPro)
         {
-            var stats = new LogbookStats();
+            var logbook = simToolkitPro.Logbook;
 
-            stats.FlightTime = 
-                int.Parse(simToolkitPro.Logbook.ActualArr) 
-                - int.Parse(simToolkitPro.Logbook.ActualDep);
-
-            stats.FuelRamp = int.Parse(simToolkitPro.Logbook.FuelRamp);
-            stats.FuelShutdown = int.Parse(simToolkitPro.Logbook.FuelShutdown);
-            stats.FuelUsed = stats.FuelRamp - stats.FuelShutdown;
-
-            return stats;
+            return new LogbookStats
+            {
+                DepartureTime = parse(logbook.ActualDep),
+                ArrivalTime = parse(logbook.ActualArr),
+                FuelRamp = parse(logbook.FuelRamp),
+                FuelShutdown = parse(logbook.FuelShutdown),
+            };
         }
+
+        // collect writes database nulls as empty text
+        private static int? parse(string? value)
+            => string.IsNullOrWhiteSpace(value) ? null : int.Parse(value);
     }
 }

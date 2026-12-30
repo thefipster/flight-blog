@@ -62,7 +62,7 @@ namespace TheFipster.Aviation.Domain
         /// Generated from blackbox or simtoolkitpro
         /// </summary>
         public IEnumerable<Coordinate> Track { get; set; }
-        public bool HasTrack => Track != null;
+        public bool HasTrack => Track != null && Track.Any();
 
         /// <summary>
         /// Statistical data from the flight

@@ -44,6 +44,10 @@ namespace TheFipster.Aviation.Modules.Jekyll.Components
                 lastAirport = arrival;
             }
 
+            // without any track, the last airport is the best known position
+            if (lastPosition == null && lastAirport != null)
+                lastPosition = new Coordinate(lastAirport.Latitude, lastAirport.Longitude);
+
             var aircraft = new Model.Aircraft(folders.Count(), totalStats, lastAirport, lastPosition, visitedCountries);
             return aircraft;
         }

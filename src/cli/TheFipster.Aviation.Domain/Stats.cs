@@ -59,10 +59,10 @@ namespace TheFipster.Aviation.Domain
 
         public void Merge(LogbookStats stats)
         {
-            FlightTime = stats.FlightTime;
-            FuelShutdown = stats.FuelShutdown;
-            FuelRamp = stats.FuelRamp;
-            FuelUsed = stats.FuelUsed;
+            FlightTime = stats.FlightTime ?? 0;
+            FuelShutdown = stats.FuelShutdown ?? 0;
+            FuelRamp = stats.FuelRamp ?? 0;
+            FuelUsed = stats.FuelUsed ?? 0;
         }
     }
 }
