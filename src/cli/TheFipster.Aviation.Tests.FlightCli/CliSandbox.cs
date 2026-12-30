@@ -45,6 +45,24 @@ namespace TheFipster.Aviation.Tests.FlightCli
         }
 
         /// <summary>
+        /// A file of a flight like "0002 - EGLL - EIDW", whose name starts with the airports.
+        /// </summary>
+        public string PathInFlight(string dataRoot, string flight, string file)
+        {
+            var airports = flight["0002 - ".Length..];
+            return PathTo(dataRoot, "Worldtour", "Flights", flight, $"{airports} - {file}");
+        }
+
+        public void AddScreenshot(string dataRoot, string flight, long takenAtUnixSeconds)
+        {
+            var file = AddPng(PathInFlight(dataRoot, flight, "Screenshot - 1.png"));
+            File.SetLastWriteTimeUtc(file, DateTimeOffset.FromUnixTimeSeconds(takenAtUnixSeconds).UtcDateTime);
+        }
+
+        public static JsonElement ReadJson(string file)
+            => JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(file));
+
+        /// <summary>
         /// Copies the sample flights and airports, laid out like the pilot's data root.
         /// </summary>
         public void AddSamples(params string[] dataRoot)

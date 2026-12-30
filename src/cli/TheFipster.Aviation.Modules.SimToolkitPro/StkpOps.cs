@@ -37,23 +37,7 @@ namespace TheFipster.Aviation.Modules.SimToolkitPro
 
         /// <returns>The names of the values that processing uses, but the logbook doesn't have.</returns>
         public IReadOnlyList<string> FindMissingValues(SimToolkitProFlight stkpFlight)
-        {
-            var stats = ScanFlight(stkpFlight);
-            var missing = new List<string>();
-
-            if (stats.DepartureTime == null)
-                missing.Add("departure time");
-            if (stats.ArrivalTime == null)
-                missing.Add("arrival time");
-            if (stats.FuelRamp == null)
-                missing.Add("ramp fuel");
-            if (stats.FuelShutdown == null)
-                missing.Add("shutdown fuel");
-            if (ExtractTrack(stkpFlight) == null)
-                missing.Add("track");
-
-            return missing;
-        }
+            => scanner.FindMissingValues(stkpFlight);
 
         /// <returns>Null if the database has no flight between the airports.</returns>
         public SimToolkitProFlight? ReadFlight(string stkpUserDbFile, string departure, string arrival)

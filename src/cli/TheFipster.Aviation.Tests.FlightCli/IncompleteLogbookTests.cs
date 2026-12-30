@@ -9,6 +9,8 @@ namespace TheFipster.Aviation.Tests.FlightCli
     /// </summary>
     public class IncompleteLogbookTests : IDisposable
     {
+        private const string DataRoot = "tour";
+
         private const string WithRecording = PipelineRun.RecordingAndSimToolkitPro;
         private const string WithoutRecording = PipelineRun.SimToolkitProOnly;
 
@@ -24,9 +26,9 @@ namespace TheFipster.Aviation.Tests.FlightCli
 
         public IncompleteLogbookTests()
         {
-            sandbox.AddSamples("tour");
+            sandbox.AddSamples(DataRoot);
             sandbox.AddFolder("site");
-            sandbox.AddSettings(new { DataRoot = "tour", JekyllFolder = "site" });
+            sandbox.AddSettings(new { DataRoot, JekyllFolder = "site" });
         }
 
         public void Dispose() => sandbox.Dispose();
@@ -39,7 +41,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
         public void WithRecording_GetsTrackStatisticsAndPost(string[] missing, string named, int flightTime)
         {
             editLogbook(WithRecording, null, missing);
-            addScreenshot(WithRecording, BeforeFlight);
+            sandbox.AddScreenshot(DataRoot, WithRecording, BeforeFlight);
 
             var output = runPipeline();
 
@@ -68,30 +70,32 @@ namespace TheFipster.Aviation.Tests.FlightCli
         }
 
         [Theory]
-        [InlineData("ActualDep", "departure time", 4650, 2665, 1985, 0)]
-        [InlineData("ActualArr", "arrival time", 4650, 2665, 1985, 0)]
-        [InlineData("FuelRamp", "ramp fuel", 0, 2665, 0, 4315)]
-        [InlineData("FuelShutdown", "shutdown fuel", 4650, 0, 0, 4315)]
-        public void SingleMissingValue_LeavesTheDifferenceAtZero(string missing, string named, int ramp, int shutdown, int used, int flightTime)
+        [InlineData("ActualDep", "departure time", 4650, 2665, 1985, 0, 0)]
+        [InlineData("ActualArr", "arrival time", 4650, 2665, 1985, 0, 0)]
+        [InlineData("FuelRamp", "ramp fuel", 0, 2665, 0, 4315, 1)]
+        [InlineData("FuelShutdown", "shutdown fuel", 4650, 0, 0, 4315, 1)]
+        public void SingleMissingValue_LeavesTheDifferenceAtZero(string missing, string named, int ramp, int shutdown, int used, int flightTime, int placedScreenshots)
         {
             editLogbook(WithoutRecording, null, missing);
-            addScreenshot(WithoutRecording, DuringFlight);
+            sandbox.AddScreenshot(DataRoot, WithoutRecording, DuringFlight);
 
             var output = process();
 
             shouldWarn(output, WithoutRecording, named);
-            shouldHaveStats(readFlight(WithoutRecording), ramp, shutdown, used, flightTime);
+            var flight = readFlight(WithoutRecording);
+            shouldHaveStats(flight, ramp, shutdown, used, flightTime);
+            shouldHavePlacedScreenshots(flight, placedScreenshots);
         }
 
         [Fact]
         public void CompleteLogbook_PlacesScreenshotsWithoutWarning()
         {
-            addScreenshot(WithoutRecording, DuringFlight);
+            sandbox.AddScreenshot(DataRoot, WithoutRecording, DuringFlight);
 
             var output = process();
 
             output.Should().NotContain(Warning).And.NotContain(NoTrack);
-            readFlight(WithoutRecording).GetProperty("Geotags").GetArrayLength().Should().Be(1);
+            shouldHavePlacedScreenshots(readFlight(WithoutRecording), 1);
         }
 
         [Theory]
@@ -127,8 +131,8 @@ namespace TheFipster.Aviation.Tests.FlightCli
         [Fact]
         public void NoFlightHasATrack_ParksTheAircraftAtTheLastAirport()
         {
-            Directory.Delete(sandbox.PathTo("tour", "Worldtour", "Flights", WithRecording), recursive: true);
-            Directory.Delete(sandbox.PathTo("tour", "Worldtour", "Flights", PipelineRun.RecordingOnly), recursive: true);
+            Directory.Delete(sandbox.PathTo(DataRoot, "Worldtour", "Flights", WithRecording), recursive: true);
+            Directory.Delete(sandbox.PathTo(DataRoot, "Worldtour", "Flights", PipelineRun.RecordingOnly), recursive: true);
             editLogbook(WithoutRecording, null, "TrackedGeoJson");
 
             runPipeline();
@@ -161,13 +165,20 @@ namespace TheFipster.Aviation.Tests.FlightCli
 
         private void shouldBeLeftOffTheWorldMapOnly(string output)
         {
-            output.Should().Contain(NoTrack);
+            output.Should().Contain($"{WithoutRecording}: {NoTrack}");
             shouldHavePost("2-EGLL-EIDW");
             flightsOnWorldMap().Should().Equal("KTEX - KPGA", "KSEA - CYBL");
             // without a distance there is no consumption per 100 km
             var fuel = readApi("line-milage.json");
             fuel.GetProperty("x")[0].GetString().Should().Be("EGLL - EIDW");
             fuel.GetProperty("y")[0].GetInt32().Should().Be(0);
+        }
+
+        private static void shouldHavePlacedScreenshots(JsonElement flight, int count)
+        {
+            var geotags = flight.GetProperty("Geotags");
+            var placed = geotags.ValueKind == JsonValueKind.Null ? 0 : geotags.GetArrayLength();
+            placed.Should().Be(count);
         }
 
         private void shouldHavePost(string name)
@@ -194,22 +205,13 @@ namespace TheFipster.Aviation.Tests.FlightCli
             File.WriteAllText(file, export.ToJsonString());
         }
 
-        private void addScreenshot(string flight, long unixSeconds)
-        {
-            var file = sandbox.AddPng(pathInFlight(flight, "Screenshot - 1.png"));
-            File.SetLastWriteTimeUtc(file, DateTimeOffset.FromUnixTimeSeconds(unixSeconds).UtcDateTime);
-        }
-
         private JsonElement readFlight(string flight)
-            => readJson(pathInFlight(flight, "Flight.json"));
+            => CliSandbox.ReadJson(pathInFlight(flight, "Flight.json"));
 
         private JsonElement readApi(string file)
-            => readJson(sandbox.PathTo("site", "assets", "api", file));
-
-        private static JsonElement readJson(string file)
-            => JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(file));
+            => CliSandbox.ReadJson(sandbox.PathTo("site", "assets", "api", file));
 
         private string pathInFlight(string flight, string file)
-            => sandbox.PathTo("tour", "Worldtour", "Flights", flight, $"{flight["0002 - ".Length..]} - {file}");
+            => sandbox.PathInFlight(DataRoot, flight, file);
     }
 }

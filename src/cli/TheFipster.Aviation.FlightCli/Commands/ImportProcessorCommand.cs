@@ -54,7 +54,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
                     var flight = flightReader.FromFile(file);
 
                     warnAboutMissingValues(folder, flight);
-                    flight = GenerateTrack(flight);
+                    flight = GenerateTrack(folder, flight);
                     flight = GenerateGeoTags(folder, flight);
                     flight = MergeStatsFromStkp(flight);
                     flight = MergeStatsFromBlackbox(flight);
@@ -272,7 +272,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
             return flight;
         }
 
-        public FlightImport GenerateTrack(FlightImport flight)
+        public FlightImport GenerateTrack(string folder, FlightImport flight)
         {
             if (flight.HasBlackbox)
             {
@@ -291,7 +291,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
                 return flight;
             }
 
-            StdOut.Write(2, Emoji.RedCircle, "no track found.");
+            StdOut.Write(2, Emoji.RedCircle, $"{Path.GetFileName(folder)}: no track found.");
             return flight;
         }
     }
