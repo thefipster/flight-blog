@@ -4,6 +4,7 @@ using TheFipster.Aviation.FlightCli;
 using TheFipster.Aviation.FlightCli.Abstractions;
 using TheFipster.Aviation.FlightCli.Commands;
 using TheFipster.Aviation.FlightCli.Options;
+using TheFipster.Aviation.Modules.BlackBox;
 
 //args = new[] { "cmd" };
 //   , "-d", "EDDL", "-a", "EDDL"
@@ -18,7 +19,7 @@ try
 {
     return executeCommand(args);
 }
-catch (Exception ex) when (ex is SettingsException or SiteBuildException)
+catch (Exception ex) when (ex is SettingsException or SiteBuildException or RecordingException or TelemetryException)
 {
     Console.Error.WriteLine();
     Console.Error.WriteLine(ex.Message);

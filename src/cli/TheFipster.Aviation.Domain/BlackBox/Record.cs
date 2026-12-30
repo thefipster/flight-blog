@@ -104,7 +104,6 @@ namespace TheFipster.Aviation.Domain.BlackBox
 
         public void Print()
         {
-            Console.Clear();
             Console.WriteLine($"IAS {IndicatedAirSpeedKnots} kts");
             Console.WriteLine($"TAS {TrueAirSpeedKnots} kts");
             Console.WriteLine($"GS {GroundSpeedMps} m/s");

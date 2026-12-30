@@ -25,6 +25,12 @@ Command line interface to track your flight and output data to be used by jekyll
 The CLI searches `flightcli.json` in the current folder and its parents. To use another file, pass its path to any command
 with `--settings <path>`. Relative paths in the file start at the file's own folder.
 
+### Record a flight
+
+Start the simulator and [FSUIPC7](https://fsuipc.com/fsuipc7/), then run `record -d <departure> -a <arrival>`. Press Enter
+to start and to stop. If the connection drops, the CLI saves the records collected so far and stops recording. It never
+overwrites a recording: to record a flight again, move its BlackBox files out of the flight folder first.
+
 ## Flight Blog
 
 Jekyll static page generator using the cli output to generate the flog (flight log).

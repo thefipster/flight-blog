@@ -1,64 +1,126 @@
-﻿using TheFipster.Aviation.CoreCli;
+using TheFipster.Aviation.CoreCli;
 using TheFipster.Aviation.Domain;
 using TheFipster.Aviation.Domain.BlackBox;
 using TheFipster.Aviation.FlightCli.Abstractions;
 using TheFipster.Aviation.FlightCli.Options;
 using TheFipster.Aviation.Modules.BlackBox;
+using TheFipster.Aviation.Modules.BlackBox.Abstractions;
+using TheFipster.Aviation.Modules.BlackBox.Components;
 
 namespace TheFipster.Aviation.FlightCli.Commands
 {
-
     public class BlackboxRecorderCommand : IFlightRequiredCommand<BlackboxRecorderOptions>
     {
-        BlackBoxFlight? flight;
-        private BlackboxOperations blackboxOps;
-        private FlightFinder finder;
+        private readonly Func<ITelemetrySource> createSource;
+        private readonly TimeSpan interval;
+        private readonly BlackboxOperations blackboxOps = new();
+        private readonly FlightFinder finder = new();
 
         public BlackboxRecorderCommand()
+            : this(() => new Fsuipc7TelemetrySource(), TimeSpan.FromSeconds(1)) { }
+
+        public BlackboxRecorderCommand(Func<ITelemetrySource> createSource, TimeSpan interval)
         {
-            blackboxOps = new BlackboxOperations();
-            finder = new FlightFinder();
+            this.createSource = createSource;
+            this.interval = interval;
         }
 
         public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder];
 
         public void Run(BlackboxRecorderOptions options, Settings settings)
         {
-            Record(options.DepartureAirport, options.ArrivalAirport);
-
             var folder = finder.GetFlightFolder(settings.FlightsFolder, options.DepartureAirport, options.ArrivalAirport);
+            checkForExistingRecording(folder);
+
+            var flight = new BlackBoxFlight(options.DepartureAirport, options.ArrivalAirport);
+
+            using var source = createSource();
+            connect(source);
+
+            using var stop = new CancellationTokenSource();
+            var enter = Task.Run(() =>
+            {
+                Console.ReadLine();
+                stop.Cancel();
+            });
+
+            TelemetryException? connectionLoss = null;
+            try
+            {
+                new BlackBoxRecorder(source, interval).Record(record => add(flight, record), stop.Token);
+            }
+            catch (TelemetryException ex)
+            {
+                connectionLoss = ex;
+            }
+            finally
+            {
+                // whatever ends the recording, the flight can't be repeated
+                save(folder, flight);
+            }
+
+            if (flight.Records.Count == 0)
+                throw new RecordingException($"Nothing was recorded. {connectionLoss?.Message}".TrimEnd());
+
+            if (connectionLoss != null)
+            {
+                Console.WriteLine();
+                Console.WriteLine($"The recording ended early. {connectionLoss.Message}");
+                Console.WriteLine($"{flight.Records.Count} record(s) were saved. Press Enter to continue");
+                // the task still waits for the Enter that would have stopped the recording
+                enter.Wait();
+            }
+        }
+
+        private static void checkForExistingRecording(string folder)
+        {
+            // the files are never overwritten, so a second recording would be lost
+            var existing = Directory.EnumerateFiles(folder, "* - BlackBox.*").FirstOrDefault();
+            if (existing != null)
+                throw new RecordingException($"The flight already has a recording: {existing}. Move its BlackBox files out of the flight folder to record it again.");
+        }
+
+        private static void connect(ITelemetrySource source)
+        {
+            Console.WriteLine("Press Enter to start recording");
+            while (true)
+            {
+                var answer = Console.ReadLine();
+                try
+                {
+                    source.Connect();
+                    return;
+                }
+                // without an answer nobody is there to start the simulator
+                catch (TelemetryException ex) when (answer != null)
+                {
+                    Console.WriteLine();
+                    Console.WriteLine(ex.Message);
+                    Console.WriteLine("Press Enter to try again, or Ctrl+C to cancel");
+                }
+            }
+        }
+
+        private void save(string folder, BlackBoxFlight flight)
+        {
+            if (flight.Records.Count == 0)
+                return;
+
             blackboxOps.WriteJson(folder, flight);
             blackboxOps.WriteCsv(folder, flight);
         }
 
-        public BlackBoxFlight Record(string departure, string arrival)
+        private static void add(BlackBoxFlight flight, Record record)
         {
-            flight = new BlackBoxFlight(departure, arrival);
+            flight.Records.Add(record);
 
-            var recorder = new BlackBoxRecorder();
-            recorder.Tick += Recorder_Tick;
-
-            Console.WriteLine("Press Enter to start recording");
-            Console.ReadLine();
-            recorder.Start();
-
-            Console.ReadLine();
-            recorder.Stop();
-            recorder.Tick -= Recorder_Tick;
-
-            return flight;
-        }
-
-        void Recorder_Tick(object sender, Record e)
-        {
-            flight.Records.Add(e);
-
-            Console.Clear();
-            e.Print();
+            // there is no screen to clear when the output goes to a file
+            if (!Console.IsOutputRedirected)
+                Console.Clear();
+            record.Print();
             Console.WriteLine();
             Console.WriteLine();
             Console.WriteLine("Press Enter to stop recording");
         }
-
     }
 }
