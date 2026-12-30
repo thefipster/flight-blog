@@ -17,8 +17,9 @@ Command line interface to track your flight and output data to be used by jekyll
    | `OurAirportFile` | `Data/OurAirports/export/ourairports.json` |
    | `NavigraphFolder` | `Data/Navigraph` |
 
-3. Fill in the settings outside the data root: `ScreenshotFolder`, `SimToolkitProDatabaseFile`, `JekyllFolder` and
-   `SimbriefPilotId`. A command checks only the settings it uses, so you can leave out what you don't need yet.
+3. Fill in the settings outside the data root: `ScreenshotFolder`, `JekyllFolder` and `SimbriefPilotId`. A command checks
+   only the settings it uses, so you can leave out what you don't need yet. `SimToolkitProDatabaseFile` is optional:
+   without SimToolkitPro data, `collect` prints a warning and new flights have no landing details.
 4. From `src/cli/`, run `dotnet run --project TheFipster.Aviation.FlightCli -- --help` to list the commands.
 
 The CLI searches `flightcli.json` in the current folder and its parents. To use another file, pass its path to any command

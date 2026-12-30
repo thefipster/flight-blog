@@ -13,7 +13,8 @@
     /// <param name="Name">Key in the settings file.</param>
     /// <param name="Kind">What the value has to be to be valid.</param>
     /// <param name="PathInDataRoot">Default location inside the data root; null if the setting has no default.</param>
-    public sealed record Setting(string Name, SettingKind Kind, string? PathInDataRoot = null)
+    /// <param name="IsOptional">Whether commands run without a valid value. They handle a missing one themselves.</param>
+    public sealed record Setting(string Name, SettingKind Kind, string? PathInDataRoot = null, bool IsOptional = false)
     {
         /// <summary>
         /// The folder that contains the flight data. The settings with a default path are derived from it.
@@ -46,9 +47,9 @@
         public static readonly Setting JekyllFolder = new("JekyllFolder", SettingKind.Folder);
 
         /// <summary>
-        /// SimToolkitPro database, usually called userdata.db.
+        /// SimToolkitPro database, usually called userdata.db. Without it, new flights have no landing details.
         /// </summary>
-        public static readonly Setting SimToolkitProDatabaseFile = new("SimToolkitProDatabaseFile", SettingKind.File);
+        public static readonly Setting SimToolkitProDatabaseFile = new("SimToolkitProDatabaseFile", SettingKind.File, IsOptional: true);
 
         /// <summary>
         /// Pilot ID of the Simbrief account.

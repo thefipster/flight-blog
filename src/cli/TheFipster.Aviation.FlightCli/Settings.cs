@@ -27,15 +27,19 @@ namespace TheFipster.Aviation.FlightCli
         public string NavigraphFolder => get(Setting.NavigraphFolder);
         public string ScreenshotFolder => get(Setting.ScreenshotFolder);
         public string JekyllFolder => get(Setting.JekyllFolder);
-        public string SimToolkitProDatabaseFile => get(Setting.SimToolkitProDatabaseFile);
         public string SimbriefPilotId => get(Setting.SimbriefPilotId);
 
         /// <summary>
-        /// Throws if one of the settings is missing, or if the file or folder it points to doesn't exist.
+        /// Null if it isn't set. The file may not exist, because the setting is optional.
+        /// </summary>
+        public string? SimToolkitProDatabaseFile => read(Setting.SimToolkitProDatabaseFile);
+
+        /// <summary>
+        /// Throws if one of the settings that aren't optional is missing, or if the file or folder it points to doesn't exist.
         /// </summary>
         public void Check(IEnumerable<Setting> settings)
         {
-            foreach (var setting in settings)
+            foreach (var setting in settings.Where(x => !x.IsOptional))
             {
                 var value = get(setting);
 

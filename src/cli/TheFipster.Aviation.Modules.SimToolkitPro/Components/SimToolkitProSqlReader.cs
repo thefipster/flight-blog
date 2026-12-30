@@ -7,29 +7,32 @@ namespace TheFipster.Aviation.Modules.SimToolkitPro.Components
 {
     public class SimToolkitProSqlReader
     {
-        public SimToolkitProFlight Read(string dbFile, string departure, string arrival)
+        public SimToolkitProFlight? Read(string dbFile, string departure, string arrival)
         {
-            SQLiteConnection connection;
-            connection = new SQLiteConnection($"Data Source={dbFile};Version=3;Compress=True;");
+            using var connection = new SQLiteConnection($"Data Source={dbFile};Version=3;Compress=True;");
 
             connection.Open();
 
-            SimToolkitProFlight stkpFlight = readLogbook(departure, arrival, connection);
-            var landing = readLanding(connection, stkpFlight.Logbook.LocalId);
+            var stkpFlight = readLogbook(departure, arrival, connection);
+            if (stkpFlight == null)
+                return null;
 
-            connection.Close();
+            var landing = readLanding(connection, stkpFlight.Logbook.LocalId);
 
             stkpFlight.Landing = landing;
             return stkpFlight;
         }
 
-        private Landing readLanding(SQLiteConnection connection, string flightId)
+        private static Landing? readLanding(SQLiteConnection connection, string flightId)
         {
             SQLiteCommand landingCommand = connection.CreateCommand();
             landingCommand.CommandText = $"SELECT * FROM landings WHERE flightId='{flightId}'";
 
             SQLiteDataReader landingReader;
             landingReader = landingCommand.ExecuteReader();
+            if (!landingReader.HasRows)
+                return null;
+
             Landing landing = new Landing();
 
             while (landingReader.Read())
@@ -117,13 +120,16 @@ namespace TheFipster.Aviation.Modules.SimToolkitPro.Components
                 return landing;
         }
 
-        private static SimToolkitProFlight readLogbook(string departure, string arrival, SQLiteConnection connection)
+        private static SimToolkitProFlight? readLogbook(string departure, string arrival, SQLiteConnection connection)
         {
             SQLiteCommand logbookCommand = connection.CreateCommand();
             logbookCommand.CommandText = $"SELECT * FROM logbook WHERE dep='{departure}' AND arr='{arrival}'";
 
             SQLiteDataReader logbookReader;
             logbookReader = logbookCommand.ExecuteReader();
+            if (!logbookReader.HasRows)
+                return null;
+
             var stkpFlight = new SimToolkitProFlight();
             stkpFlight.Logbook.Dep = departure;
             stkpFlight.Logbook.Arr = arrival;
