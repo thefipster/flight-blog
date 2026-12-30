@@ -19,7 +19,7 @@ namespace TheFipster.Aviation.OutputComparison
 
         private static readonly string[] verbs = ["import", "process", "flog"];
 
-        // flog doesn't create these yet
+        // older versions, which --old can name, don't create these
         private static readonly string[] siteFolders = ["_posts", "_data", "assets/api/flights"];
 
         /// <summary>

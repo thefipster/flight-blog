@@ -56,11 +56,11 @@ namespace TheFipster.Aviation.Modules.Jekyll
 
             var post = new FrontMatterPostExporter().GenerateFlightPost(flight, airports);
             var postPath = Path.Combine(postFolder, post.Name);
-            new PlainWriter().Write(postPath, post.Frontmatter, true);
+            writeText(postPath, post.Frontmatter);
 
             var gpsData = new FlightGpsExporter().GenerateGpsApiData(flight);
             var gpsDataPath = Path.Combine(apiFolder, "flights", leg + "-" + departure + "-" + arrival + "-gps.json");
-            new JsonWriter<FlightGeo>().Write(gpsDataPath, gpsData, true);
+            writeJson(gpsDataPath, gpsData);
 
             new ScreenshotExporter().GenerateImages(folder, captureFolder);
             new ScreenshotExporter().CopyLanding(folder, replayFolder);
@@ -70,30 +70,49 @@ namespace TheFipster.Aviation.Modules.Jekyll
         {
             var track = new TrackExporter().GenerateCombinedTrack(flightsFolder);
             var trackFile = Path.Combine(apiFolder, "track-flown.json");
-            new JsonWriter<List<Track>>().Write(trackFile, track, true);
+            writeJson(trackFile, track);
 
             var plannedAirports = new AirportExporter().GetPlannedAirports(flightsFolder, airports);
             var plannedAirportsFile = Path.Combine(apiFolder, "airports-planned.json");
-            new JsonWriter<List<Location>>().Write(plannedAirportsFile, plannedAirports, true);
+            writeJson(plannedAirportsFile, plannedAirports);
+
+            var allAirports = new AirportExporter().GetAllAirports(airports);
+            var allAirportsFile = Path.Combine(apiFolder, "airports-all.json");
+            writeJson(allAirportsFile, allAirports);
 
             var aircraft = new AircraftExporter().FromCombinedFlights(flightsFolder, airportFile);
             var yaml = new YamlWriter().ToYaml(aircraft);
             var aircraftFile = Path.Combine(dataFolder, "aircraft.yml");
-            new PlainWriter().Write(aircraftFile, yaml, true);
+            writeText(aircraftFile, yaml);
 
             var parking = new decimal[] { 
                 aircraft.Position.Latitude.RoundToSignificantDigits(5), 
                 aircraft.Position.Longitude.RoundToSignificantDigits(5)};
             var parkingFile = Path.Combine(apiFolder, "park-position.json");
-            new JsonWriter<IEnumerable<int>>().Write(parkingFile, parking, true);
+            writeJson(parkingFile, parking);
 
             var fuelChart = new ChartExporter().ExportFuelChart(flightsFolder);
             var fuelChartFile = Path.Combine(apiFolder, "line-milage.json");
-            new JsonWriter<IEnumerable<int>>().Write(fuelChartFile, fuelChart, true);
+            writeJson(fuelChartFile, fuelChart);
 
             var speedChart = new ChartExporter().ExportSpeedChart(flightsFolder);
             var speedChartFile = Path.Combine(apiFolder, "line-groundspeed.json");
-            new JsonWriter<IEnumerable<int>>().Write(speedChartFile, speedChart, true);
+            writeJson(speedChartFile, speedChart);
         }
+
+        private static void writeJson<T>(string file, T data)
+        {
+            createFolderOf(file);
+            new JsonWriter<T>().Write(file, data, true);
+        }
+
+        private static void writeText(string file, string text)
+        {
+            createFolderOf(file);
+            new PlainWriter().Write(file, text, true);
+        }
+
+        private static void createFolderOf(string file)
+            => Directory.CreateDirectory(Path.GetDirectoryName(file)!);
     }
 }

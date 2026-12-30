@@ -17,6 +17,8 @@ namespace TheFipster.Aviation.Modules.Airports.Components
         public OurAirportFinder(IJsonReader<IEnumerable<OurAirport>> reader, IConfiguration config)
             : this(reader, config[ConfigKeys.AirportsFilepath]) { }
 
+        public IEnumerable<OurAirport> Airports => airports;
+
         public OurAirport SearchWithIcao(string icao) => airports.First(x => x.Ident == icao);
 
         public OurAirport SearchWithWaypoint(Waypoint waypoint)
