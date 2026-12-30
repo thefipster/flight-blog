@@ -49,7 +49,7 @@ on copies of all real flights and lists the differences per flight. It needs the
 maintainer's PC.
 
 Run it before you open a pull request that touches what these commands read or write, and after package or .NET upgrades.
-From anywhere in the checkout with the change:
+From the root of the checkout with the change:
 
 ```sh
 dotnet run --project src/cli/TheFipster.Aviation.OutputComparison -- --old origin/main --settings <path of flightcli.json>
@@ -64,9 +64,10 @@ dotnet run --project src/cli/TheFipster.Aviation.OutputComparison -- --old origi
   a folder on another drive. The original flights and the site folder are never written to.
 - **What it compares:** images by presence, width and height; all other files by content. Timestamps of the run itself and
   the order of `airports-planned.json` don't count. The copies start without `Flight.json`, because `import` would keep
-  its old values and hide what a version no longer writes.
+  its old values and hide what a version no longer writes. So it doesn't show whether a version can still read an old
+  `Flight.json`.
 - **`TheFipster.Aviation.Tests.OutputComparison`** tests it with a small stand-in for the CLI and with the sample flights.
-  The tests need `git`, and build the versions they compare.
+  The tests need Windows and `git`, and build the versions they compare.
 
 ## Rules for this repository
 

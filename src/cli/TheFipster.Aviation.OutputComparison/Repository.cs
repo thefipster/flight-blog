@@ -39,11 +39,8 @@ namespace TheFipster.Aviation.OutputComparison
         public void BuildCommit(string commit, string sourceFolder, string outputFolder)
         {
             Directory.CreateDirectory(sourceFolder);
-            ChildProcess.Run("git", ["archive", "--format=tar", commit, "--", SourceFolder], root, stream =>
-            {
-                TarFile.ExtractToDirectory(stream, sourceFolder, overwriteFiles: false);
-                return true;
-            }, cancellation);
+            ChildProcess.Run("git", ["archive", "--format=tar", commit, "--", SourceFolder], root,
+                stream => TarFile.ExtractToDirectory(stream, sourceFolder, overwriteFiles: false), cancellation);
 
             build(sourceFolder, outputFolder);
         }

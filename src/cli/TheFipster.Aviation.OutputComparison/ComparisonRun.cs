@@ -7,7 +7,10 @@ namespace TheFipster.Aviation.OutputComparison
     /// </summary>
     internal class ComparisonRun(CancellationToken cancellation)
     {
-        public bool HasDifferences(Options options)
+        /// <summary>
+        /// Returns the number of files that differ.
+        /// </summary>
+        public int Execute(Options options)
         {
             var data = new FlightData(new Settings(options.SettingsFile));
             var repository = new Repository(cancellation);
@@ -40,7 +43,7 @@ namespace TheFipster.Aviation.OutputComparison
             Console.WriteLine("Comparing the output");
             var differences = new OutputComparer(before, after).Compare(cancellation).ToList();
             new Report(data.Flights).Print(differences);
-            return differences.Count > 0;
+            return differences.Count;
         }
     }
 }

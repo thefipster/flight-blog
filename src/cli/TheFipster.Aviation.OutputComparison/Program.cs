@@ -18,7 +18,7 @@ Console.CancelKeyPress += (_, e) =>
 try
 {
     return Parser.Default.ParseArguments<Options>(args).MapResult(
-        options => new ComparisonRun(cancellation.Token).HasDifferences(options) ? Differences : NoDifferences,
+        options => new ComparisonRun(cancellation.Token).Execute(options) > 0 ? Differences : NoDifferences,
         errors => errors.IsHelp() || errors.IsVersion() ? NoDifferences : Failure);
 }
 catch (OperationCanceledException)
@@ -30,5 +30,12 @@ catch (Exception ex) when (ex is ComparisonException or SettingsException or IOE
 {
     Console.Error.WriteLine();
     Console.Error.WriteLine(ex.Message);
+    return Failure;
+}
+catch (Exception ex)
+{
+    // an unhandled exception would leave the copies behind
+    Console.Error.WriteLine();
+    Console.Error.WriteLine(ex);
     return Failure;
 }

@@ -41,7 +41,11 @@ namespace TheFipster.Aviation.Tests.OutputComparison
             result.ExitCode.Should().Be(Differences, result.Output);
             report(result, "0002 - EGLL - EIDW").Should().Equal(
                 "changed   site/_posts/2022-5-13-2-EGLL-EIDW.html",
+                "- airac: 2112",
                 "+ airac: 2113",
+                "- ...XXXXXXXXXXXXXXXXXXX MEDOG",
+                "+ ...XXXXXXXXXXXXXXXXXXX KENET",
+                "+ fuel: 1985",
                 "only new  site/assets/replay/2-landing.mp4");
             report(result, "0023 - KTEX - KPGA").Should().Equal(
                 "changed   flights/0023 - KTEX - KPGA/KTEX - KPGA - Flight.json",
@@ -50,7 +54,11 @@ namespace TheFipster.Aviation.Tests.OutputComparison
                 "only old  flights/0031 - KSEA - CYBL/KSEA - CYBL - Created.txt",
                 "changed   site/assets/caps/31/001.jpg",
                 "size: 4x3 -> 8x3");
+            report(result, "0099 - RCTP - VHHH").Should().Equal(
+                "only new  flights/0099 - RCTP - VHHH/RCTP - VHHH - Created.txt");
             report(result, "All flights").Should().Equal(
+                "changed   site/_data/aircraft.yml",
+                "the text is the same, but its encoding differs",
                 "changed   site/assets/api/line-milage.json",
                 "y[0]: 379 -> 380");
             sandbox.Originals().Should().Equal(originals);

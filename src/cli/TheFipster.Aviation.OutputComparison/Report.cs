@@ -10,7 +10,6 @@ namespace TheFipster.Aviation.OutputComparison
     {
         private const string AllFlights = "All flights";
         private const int MaxDetails = 10;
-        private const int MaxDetailLength = 160;
 
         private readonly Dictionary<int, string> flightsByLeg = flights
             .GroupBy(new FlightMeta().GetLeg)
@@ -18,16 +17,18 @@ namespace TheFipster.Aviation.OutputComparison
 
         public void Print(IReadOnlyCollection<Difference> differences)
         {
-            var groups = differences.GroupBy(x => getFlight(x.File)).ToDictionary(x => x.Key);
+            var groups = differences.GroupBy(x => getFlight(x.File))
+                .OrderBy(x => x.Key == AllFlights)
+                .ThenBy(x => x.Key, StringComparer.Ordinal)
+                .ToList();
 
-            foreach (var name in flights.Order(StringComparer.Ordinal).Append(AllFlights))
-                if (groups.TryGetValue(name, out var group))
-                    print(name, group);
+            foreach (var group in groups)
+                print(group.Key, group);
 
             Console.WriteLine();
             Console.WriteLine(differences.Count == 0
                 ? $"No differences in {flights.Count} flights."
-                : $"{differences.Count} files differ. Compared {flights.Count} flights, {groups.Keys.Count(x => x != AllFlights)} of them have differences.");
+                : $"{differences.Count} files differ. Compared {flights.Count} flights, {groups.Count(x => flights.Contains(x.Key))} of them have differences.");
         }
 
         private static void print(string name, IEnumerable<Difference> differences)
@@ -38,7 +39,7 @@ namespace TheFipster.Aviation.OutputComparison
             {
                 Console.WriteLine($"  {difference.Kind,-8}  {difference.File}");
                 foreach (var detail in difference.Details.Take(MaxDetails))
-                    Console.WriteLine($"      {(detail.Length > MaxDetailLength ? detail[..MaxDetailLength] + "..." : detail)}");
+                    Console.WriteLine($"      {detail}");
                 if (difference.Details.Count > MaxDetails)
                     Console.WriteLine($"      and {difference.Details.Count - MaxDetails} more");
             }
@@ -56,7 +57,7 @@ namespace TheFipster.Aviation.OutputComparison
                 : AllFlights;
         }
 
-        [GeneratedRegex(@"^site/(_posts/\d+-\d+-\d+-|assets/api/flights/|assets/caps/|assets/replay/)(?<leg>\d+)[-/]")]
+        [GeneratedRegex($@"^{PipelineOutput.SiteFolder}/(_posts/\d+-\d+-\d+-|assets/api/flights/|assets/caps/|assets/replay/)(?<leg>\d+)[-/]")]
         private static partial Regex siteFileOfFlight();
     }
 }

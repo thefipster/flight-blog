@@ -1,4 +1,5 @@
 // Stands in for flightcli in the comparison tests. The tests replace the version to get one with different output.
+using System.Text;
 using System.Text.Json;
 
 const string Version = "one";
@@ -45,7 +46,7 @@ foreach (var flight in Directory.GetDirectories(flights))
 
     if (verb == "flog")
     {
-        write($"_posts/2022-5-13-{leg}-{route.Replace(" ", "")}.html", $"---\ntitle: {route}\n{(changed && leg == 2 ? "airac: 2113\n" : "")}---\n");
+        write($"_posts/2022-5-13-{leg}-{route.Replace(" ", "")}.html", post(changed && leg == 2));
         if (changed && leg == 2)
             write("assets/replay/2-landing.mp4", "video");
 
@@ -60,15 +61,32 @@ foreach (var flight in Directory.GetDirectories(flights))
     }
 }
 
+if (verb == "flog" && changed)
+{
+    var newFlight = Directory.CreateDirectory(Path.Combine(flights, "0099 - RCTP - VHHH")).FullName;
+    File.WriteAllText(Path.Combine(newFlight, "RCTP - VHHH - Created.txt"), "2024-06-01");
+}
+
 if (verb == "flog")
 {
     var airports = new[] { "EGLL", "EIDW", "KTEX", "KPGA", "KSEA", "CYBL" }.Select(x => new { name = x }).ToArray();
     Random.Shared.Shuffle(airports);
     write("assets/api/airports-planned.json", JsonSerializer.Serialize(airports));
+    File.WriteAllText(Path.Combine(site, "_data", "aircraft.yml"), "flights: 3", new UTF8Encoding(encoderShouldEmitUTF8Identifier: changed));
     write("assets/api/line-milage.json", changed ? """{"x":["EGLL - EIDW"],"y":[380]}""" : """{"x":["EGLL - EIDW"],"y":[379]}""");
 }
 
 return 0;
+
+static string post(bool changed)
+{
+    var lines = Enumerable.Range(1, 20).Select(x => $"waypoint: {x}").ToList();
+    lines[0] = changed ? "airac: 2113" : "airac: 2112";
+    lines[18] = $"route: {new string('X', 300)} {(changed ? "KENET" : "MEDOG")}";
+    if (changed)
+        lines.Add("fuel: 1985");
+    return string.Join('\n', lines);
+}
 
 void write(string path, object content)
 {

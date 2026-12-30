@@ -11,6 +11,9 @@ namespace TheFipster.Aviation.OutputComparison
         // would hide what a version no longer writes.
         private const string FlightFileEnding = " - Flight.json";
 
+        // the source and build output of two versions, with room to spare
+        private const long SpaceForBuilds = 1_000_000_000;
+
         private readonly string airportFile;
         private readonly string flightsFolder;
         private readonly List<FileInfo> files;
@@ -38,7 +41,7 @@ namespace TheFipster.Aviation.OutputComparison
         public void CheckDiskSpace(string folder, int copies)
         {
             // the export copies the replays and converts the screenshots, so it writes less than what is there
-            var required = copies * (2 * files.Sum(x => x.Length) + new FileInfo(airportFile).Length);
+            var required = copies * (2 * files.Sum(x => x.Length) + new FileInfo(airportFile).Length) + SpaceForBuilds;
             var available = new DriveInfo(folder).AvailableFreeSpace;
 
             if (available < required)

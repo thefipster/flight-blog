@@ -88,29 +88,41 @@ namespace TheFipster.Aviation.OutputComparison
 
         private List<string> compareTexts(string file, FileInfo oldFile, FileInfo newFile)
         {
-            var oldText = RunTimes.Remove(File.ReadAllText(oldFile.FullName), before);
-            var newText = RunTimes.Remove(File.ReadAllText(newFile.FullName), after);
+            var (oldText, newText) = (File.ReadAllText(oldFile.FullName), File.ReadAllText(newFile.FullName));
+            if (oldText == newText)
+                return compareBytes(oldFile, newFile).Count == 0 ? [] : ["the text is the same, but its encoding differs"];
+
+            (oldText, newText) = (RunTimes.Remove(oldText, before), RunTimes.Remove(newText, after));
             if (oldText == newText)
                 return [];
 
-            if (oldFile.Extension != ".json")
-                return compareLines(oldText, newText);
+            if (oldText.ReplaceLineEndings() == newText.ReplaceLineEndings())
+                return ["the text is the same, but its line endings differ"];
+
+            return compareJson(file, oldText, newText)
+                ?? TextComparer.Compare(oldText.ReplaceLineEndings("\n"), newText.ReplaceLineEndings("\n")).ToList();
+        }
+
+        /// <summary>
+        /// Returns null if one of the texts isn't JSON.
+        /// </summary>
+        private static List<string>? compareJson(string file, string oldText, string newText)
+        {
+            if (!Path.GetExtension(file).Equals(".json", StringComparison.OrdinalIgnoreCase))
+                return null;
 
             try
             {
                 var (oldJson, newJson) = (JsonSerializer.Deserialize<JsonElement>(oldText), JsonSerializer.Deserialize<JsonElement>(newText));
                 if (file == UnorderedFile)
-                {
-                    (oldJson, newJson) = (sortItems(oldJson), sortItems(newJson));
-                    return JsonComparer.Compare(oldJson, newJson).ToList();
-                }
+                    return JsonComparer.Compare(sortItems(oldJson), sortItems(newJson)).ToList();
 
                 var details = JsonComparer.Compare(oldJson, newJson).ToList();
                 return details.Count > 0 ? details : ["the values are the same, but their order or formatting differs"];
             }
             catch (JsonException)
             {
-                return compareLines(oldText, newText);
+                return null;
             }
         }
 
@@ -118,28 +130,5 @@ namespace TheFipster.Aviation.OutputComparison
             => json.ValueKind == JsonValueKind.Array
                 ? JsonSerializer.SerializeToElement(json.EnumerateArray().OrderBy(x => x.GetRawText(), StringComparer.Ordinal))
                 : json;
-
-        /// <summary>
-        /// Lists the lines between the first and the last difference.
-        /// </summary>
-        private static List<string> compareLines(string oldText, string newText)
-        {
-            var (oldLines, newLines) = (oldText.Split('\n'), newText.Split('\n'));
-            var shorter = Math.Min(oldLines.Length, newLines.Length);
-
-            var start = 0;
-            while (start < shorter && oldLines[start] == newLines[start])
-                start++;
-
-            var end = 0;
-            while (end < shorter - start && oldLines[^(end + 1)] == newLines[^(end + 1)])
-                end++;
-
-            return
-            [
-                .. oldLines[start..^end].Select(x => $"- {x.TrimEnd()}"),
-                .. newLines[start..^end].Select(x => $"+ {x.TrimEnd()}"),
-            ];
-        }
     }
 }

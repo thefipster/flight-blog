@@ -15,9 +15,11 @@ namespace TheFipster.Aviation.OutputComparison
             if (before.ValueKind == JsonValueKind.Array && after.ValueKind == JsonValueKind.Array)
                 return compareArrays(before, after, path);
 
-            return before.GetRawText() == after.GetRawText()
-                ? []
-                : [$"{path}: {before.GetRawText()} -> {after.GetRawText()}"];
+            if (before.GetRawText() == after.GetRawText())
+                return [];
+
+            var (oldValue, newValue) = Excerpt.OfDifference(before.GetRawText(), after.GetRawText());
+            return [$"{path}: {oldValue} -> {newValue}"];
         }
 
         private static IEnumerable<string> compareObjects(JsonElement before, JsonElement after, string path)
@@ -29,11 +31,11 @@ namespace TheFipster.Aviation.OutputComparison
                     foreach (var difference in Compare(property.Value, other, prefix + property.Name))
                         yield return difference;
                 else
-                    yield return $"{prefix}{property.Name}: only old, {property.Value.GetRawText()}";
+                    yield return $"{prefix}{property.Name}: only old, {Excerpt.Of(property.Value.GetRawText())}";
 
             foreach (var property in after.EnumerateObject())
                 if (!before.TryGetProperty(property.Name, out _))
-                    yield return $"{prefix}{property.Name}: only new, {property.Value.GetRawText()}";
+                    yield return $"{prefix}{property.Name}: only new, {Excerpt.Of(property.Value.GetRawText())}";
         }
 
         private static IEnumerable<string> compareArrays(JsonElement before, JsonElement after, string path)

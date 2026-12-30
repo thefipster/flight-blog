@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TheFipster.Aviation.CoreCli\TheFipster.Aviation.CoreCli.csproj" />
     <ProjectReference Include="..\TheFipster.Aviation.FlightCli\TheFipster.Aviation.FlightCli.csproj" />
+    <!-- brings Magick.NET, so that both use the same version -->
     <ProjectReference Include="..\Thefipster.Aviation.Modules.Screenshots\Thefipster.Aviation.Modules.Screenshots.csproj" />
   </ItemGroup>
 
