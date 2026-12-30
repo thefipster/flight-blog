@@ -11,6 +11,7 @@ log).
     `Commands/*Command.cs`, wired up by hand in `Program.cs`.
   - `TheFipster.Aviation.Modules.*`: one project per data source or output
   - `TheFipster.Aviation.CoreCli`: shared file, JSON and GPS helpers; `TheFipster.Aviation.Domain`: models
+  - `TheFipster.Aviation.OutputComparison`: `flightcompare`, see [Compare real flights](#compare-real-flights)
 - `src/flog/`: the Jekyll site. JavaScript sources are in `_scripts/`, Sass in `_styles/`.
 - `docs/`: screenshots used by the README
 
@@ -40,6 +41,32 @@ npm run dev      # watch and serve
 - **`PipelineTests`** run `import`, `process` and `flog` on the sample flights in
   `TheFipster.Aviation.Tests.FlightCli/Samples`, which is laid out like a data root. They need no network, simulator or
   Docker. Run only them with `dotnet test TheFipster.Aviation.Tests.FlightCli --filter PipelineTests`.
+
+### Compare real flights
+
+The sample flights don't cover everything. `flightcompare` runs `import`, `process` and `flog` of two versions of the CLI
+on copies of all real flights and lists the differences per flight. It needs the flight data, so it runs only on the
+maintainer's PC.
+
+Run it before you open a pull request that touches what these commands read or write, and after package or .NET upgrades.
+From anywhere in the checkout with the change:
+
+```sh
+dotnet run --project src/cli/TheFipster.Aviation.OutputComparison -- --old origin/main --settings <path of flightcli.json>
+```
+
+- **Versions:** `--old` and `--new` take a branch, tag or commit whose CLI reads the JSON settings file. Without `--new`,
+  it uses the files in the current checkout, committed or not.
+- **Exit code:** 0 without differences, 1 with differences, 2 if the comparison failed.
+- **Result:** every difference has to be one you intended. List the intended ones in the pull request, but don't paste the
+  report: it can contain personal details from the flight files.
+- **Copies:** they go to the folder for temporary files and are removed afterwards. If the disk is too small, set `TEMP` to
+  a folder on another drive. The original flights and the site folder are never written to.
+- **What it compares:** images by presence, width and height; all other files by content. Timestamps of the run itself and
+  the order of `airports-planned.json` don't count. The copies start without `Flight.json`, because `import` would keep
+  its old values and hide what a version no longer writes.
+- **`TheFipster.Aviation.Tests.OutputComparison`** tests it with a small stand-in for the CLI and with the sample flights.
+  The tests need `git`, and build the versions they compare.
 
 ## Rules for this repository
 
