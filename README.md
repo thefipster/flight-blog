@@ -46,7 +46,8 @@ The site is written to `src/flog/_site`. The first build takes longer, because i
 2. From `src/flog/`, run `npm run dev` and open <http://localhost:4000>.
 
 Changes to pages, scripts and styles show up without a restart, and the browser reloads by itself. With all flights
-exported, that takes up to half a minute. Stop the preview with Ctrl+C. A change to `_config.yml` needs a restart.
+exported, that takes up to half a minute. Stop the preview with Ctrl+C. A change to `_config.yml` or a new
+export of the flights needs a restart.
 
 ## Showcase
 
