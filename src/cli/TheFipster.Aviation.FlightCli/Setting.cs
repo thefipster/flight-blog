@@ -46,7 +46,7 @@
         public static readonly Setting JekyllFolder = new("JekyllFolder", SettingKind.Folder);
 
         /// <summary>
-        /// SimToolkitPro database, usually called userdata.db.
+        /// SimToolkitPro database, usually called userdata.db. Optional: no command requires it.
         /// </summary>
         public static readonly Setting SimToolkitProDatabaseFile = new("SimToolkitProDatabaseFile", SettingKind.File);
 

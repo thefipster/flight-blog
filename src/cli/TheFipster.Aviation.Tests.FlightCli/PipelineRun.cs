@@ -24,8 +24,6 @@ namespace TheFipster.Aviation.Tests.FlightCli
 
         public const string LandingReplay = "video";
 
-        private const string OnePixelPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-
         private readonly CliSandbox sandbox = new();
         private readonly string dataRoot;
 
@@ -85,8 +83,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
 
         private void addScreenshot()
         {
-            var file = PathInFlight(RecordingAndSimToolkitPro, "Screenshot - 1.png");
-            File.WriteAllBytes(file, Convert.FromBase64String(OnePixelPng));
+            var file = sandbox.AddPng(PathInFlight(RecordingAndSimToolkitPro, "Screenshot - 1.png"));
             File.SetLastWriteTimeUtc(file, DateTimeOffset.FromUnixTimeSeconds(ScreenshotTime).UtcDateTime);
         }
 

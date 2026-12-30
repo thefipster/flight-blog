@@ -27,8 +27,12 @@ namespace TheFipster.Aviation.FlightCli
         public string NavigraphFolder => get(Setting.NavigraphFolder);
         public string ScreenshotFolder => get(Setting.ScreenshotFolder);
         public string JekyllFolder => get(Setting.JekyllFolder);
-        public string SimToolkitProDatabaseFile => get(Setting.SimToolkitProDatabaseFile);
         public string SimbriefPilotId => get(Setting.SimbriefPilotId);
+
+        /// <summary>
+        /// Null if it isn't set, because SimToolkitPro is optional.
+        /// </summary>
+        public string? SimToolkitProDatabaseFile => read(Setting.SimToolkitProDatabaseFile);
 
         /// <summary>
         /// Throws if one of the settings is missing, or if the file or folder it points to doesn't exist.

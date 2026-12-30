@@ -35,7 +35,8 @@ namespace TheFipster.Aviation.Modules.SimToolkitPro
         public LogbookStats ScanFlight(SimToolkitProFlight stkpFlight)
             => scanner.Scan(stkpFlight);
 
-        public SimToolkitProFlight ReadFlight(string stkpUserDbFile, string departure, string arrival)
+        /// <returns>Null if the database has no flight between the airports.</returns>
+        public SimToolkitProFlight? ReadFlight(string stkpUserDbFile, string departure, string arrival)
             => reader.Read(stkpUserDbFile, departure, arrival);
 
         public Track? ExtractTrack(SimToolkitProFlight stkpFlight)

@@ -10,6 +10,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
     {
         private const string DefaultSettingsFile = "flightcli.json";
         private const string ProgramFolder = "programs";
+        private const string OnePixelPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
         public CliSandbox()
         {
@@ -29,6 +30,16 @@ namespace TheFipster.Aviation.Tests.FlightCli
             var path = PathTo(segments);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, content);
+            return path;
+        }
+
+        /// <summary>
+        /// Adds a valid image of one pixel.
+        /// </summary>
+        public string AddPng(params string[] segments)
+        {
+            var path = AddFile(string.Empty, segments);
+            File.WriteAllBytes(path, Convert.FromBase64String(OnePixelPng));
             return path;
         }
 
@@ -59,6 +70,17 @@ namespace TheFipster.Aviation.Tests.FlightCli
             => RunIn(Root, args);
 
         public CliResult RunIn(string workingDirectory, params string[] args)
+            => run(workingDirectory, input: string.Empty, args);
+
+        /// <summary>
+        /// Runs a command that asks questions and answers them with the input, one line per question.
+        /// </summary>
+        public CliResult RunWithInput(string input, params string[] args)
+            => run(Root, input, args);
+
+        public void Dispose() => Directory.Delete(Root, recursive: true);
+
+        private CliResult run(string workingDirectory, string input, string[] args)
         {
             var startInfo = new ProcessStartInfo("dotnet")
             {
@@ -73,6 +95,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
             startInfo.Environment["PATH"] = PathTo(ProgramFolder) + Path.PathSeparator + startInfo.Environment["PATH"];
 
             using var process = Process.Start(startInfo)!;
+            process.StandardInput.Write(input);
             process.StandardInput.Close();
             var output = process.StandardOutput.ReadToEndAsync();
             var error = process.StandardError.ReadToEndAsync();
@@ -85,8 +108,6 @@ namespace TheFipster.Aviation.Tests.FlightCli
 
             return new CliResult(process.ExitCode, output.Result + error.Result);
         }
-
-        public void Dispose() => Directory.Delete(Root, recursive: true);
     }
 
     public record CliResult(int ExitCode, string Output);
