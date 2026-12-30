@@ -150,6 +150,10 @@ namespace TheFipster.Aviation.Tests.FlightCli
         }
 
         [Fact]
+        public void LandingReplay_IsCopiedToTheSite()
+            => File.ReadAllText(run.PathInSite("assets", "replay", "23-landing.mp4")).Should().Be(PipelineRun.LandingReplay);
+
+        [Fact]
         public void WorldMap_ShowsAllFlightsInOrder()
         {
             var tracks = run.Api("track-flown.json").EnumerateArray().ToList();
@@ -169,7 +173,11 @@ namespace TheFipster.Aviation.Tests.FlightCli
         [Fact]
         public void AirportMap_ShowsAllAirports()
             => run.Api("airports-all.json").EnumerateArray()
-                .Select(x => (x.GetProperty("i").GetString(), x.GetProperty("t").GetInt32(), x.GetProperty("p")[0].GetDouble(), x.GetProperty("p")[1].GetDouble()))
+                .Select(x => (
+                    Icao: x.GetProperty("i").GetString(),
+                    Type: x.GetProperty("t").GetInt32(),
+                    Latitude: x.GetProperty("p")[0].GetDouble(),
+                    Longitude: x.GetProperty("p")[1].GetDouble()))
                 .Should().BeEquivalentTo(
                 [
                     ("CYBL", 1, 49.9508, -125.271),

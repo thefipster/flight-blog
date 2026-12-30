@@ -6,20 +6,7 @@ namespace TheFipster.Aviation.Domain
     public class AirportMeta
     {
         public AirportMeta(OurAirport airport)
-        {
-            Icao = airport.Ident;
-            Coordinates = [Math.Round(Convert.ToDecimal(airport.Latitude), 4), Math.Round(Convert.ToDecimal(airport.Longitude), 4)];
-
-            Type = airport.Type switch
-            {
-                "small_airport" => 0,
-                "medium_airport" => 1,
-                "large_airport" => 2,
-                "seaplane_base" => 10,
-                "heliport" => 20,
-                _ => throw new Exception("In your face motherfucker")
-            };
-        }
+            : this(airport.Ident, airport.Type, airport.Latitude, airport.Longitude) { }
 
         public AirportMeta(string icao, string type, double latitude, double longitude)
         {
@@ -32,7 +19,7 @@ namespace TheFipster.Aviation.Domain
                 "large_airport" => 2,
                 "seaplane_base" => 10,
                 "heliport" => 20,
-                _ => throw new Exception("In your face motherfucker")
+                _ => throw new ArgumentException($"The airport {icao} has the unknown type '{type}'.")
             };
         }
 

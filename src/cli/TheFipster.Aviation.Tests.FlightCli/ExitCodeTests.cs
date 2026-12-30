@@ -55,6 +55,20 @@ namespace TheFipster.Aviation.Tests.FlightCli
         }
 
         [Fact]
+        public void ExportingAnUnknownAirportType_NamesTheAirport()
+        {
+            sandbox.AddFolder("tour", "Worldtour", "Flights");
+            sandbox.AddFolder("site");
+            sandbox.AddFile("""[{ "Ident": "EDDL", "Type": "balloonport" }]""", "tour", "Data", "OurAirports", "export", "ourairports.json");
+            sandbox.AddSettings(new { DataRoot = "tour", JekyllFolder = "site" });
+
+            var result = sandbox.Run("flog");
+
+            result.ExitCode.Should().NotBe(0);
+            result.Output.Should().Contain("EDDL").And.Contain("balloonport");
+        }
+
+        [Fact]
         public void SuccessfulSiteBuild_ReturnsZero()
         {
             addSite(buildScript: "exit 0");

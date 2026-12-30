@@ -92,7 +92,7 @@ void write(string path, object content)
 {
     var file = Path.Combine(site, path);
 
-    // flightcli doesn't create all folders itself
+    // older versions of flightcli create only these folders themselves
     if (path.StartsWith("assets/caps") || path.StartsWith("assets/replay"))
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
 

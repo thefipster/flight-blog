@@ -22,6 +22,8 @@ namespace TheFipster.Aviation.Tests.FlightCli
         /// </summary>
         private const long ScreenshotTime = 1652456750;
 
+        public const string LandingReplay = "video";
+
         private const string OnePixelPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
         private readonly CliSandbox sandbox = new();
@@ -37,6 +39,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
             {
                 sandbox.AddSamples(dataRoot);
                 addScreenshot();
+                File.WriteAllText(PathInFlight(RecordingAndSimToolkitPro, "Landing.mp4"), LandingReplay);
                 // as on a fresh clone, none of the folders that flog writes to exist
                 sandbox.AddFolder("site");
                 sandbox.AddSettings(new { DataRoot = dataRoot, JekyllFolder = "site" });
