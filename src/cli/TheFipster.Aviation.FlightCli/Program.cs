@@ -18,7 +18,7 @@ try
 {
     return executeCommand(args);
 }
-catch (SettingsException ex)
+catch (Exception ex) when (ex is SettingsException or SiteBuildException)
 {
     Console.Error.WriteLine();
     Console.Error.WriteLine(ex.Message);

@@ -6,6 +6,12 @@ namespace TheFipster.Aviation.FlightCli.Commands
 {
     public class JekyllBuildCommand : ICommand<JekyllBuildOptions>
     {
+        /// <summary>
+        /// Asks the Docker server for its version, which fails if only the client is there.
+        /// </summary>
+        private const string DockerCheck = "docker version --format \"Docker {{.Server.Version}}\"";
+        private const string SiteBuild = "npm run build";
+
         public IEnumerable<Setting> RequiredSettings => [Setting.JekyllFolder];
 
         public void Run(JekyllBuildOptions options, Settings settings)
@@ -13,10 +19,15 @@ namespace TheFipster.Aviation.FlightCli.Commands
             Console.WriteLine(JekyllBuildOptions.Welcome);
             Console.WriteLine();
 
-            runTerminalCommand("npm run build", settings.JekyllFolder);
+            if (runTerminalCommand(DockerCheck, settings.JekyllFolder) != 0)
+                throw new SiteBuildException("Docker isn't running or isn't installed. Start Docker Desktop and try again.");
+
+            var exitCode = runTerminalCommand(SiteBuild, settings.JekyllFolder);
+            if (exitCode != 0)
+                throw new SiteBuildException($"'{SiteBuild}' failed with exit code {exitCode}.");
         }
 
-        private static void runTerminalCommand(string command, string workingDirectory)
+        private static int runTerminalCommand(string command, string workingDirectory)
         {
             var startInfo = new ProcessStartInfo("cmd.exe", $"/c {command}")
             {
@@ -27,8 +38,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
             using var cmd = Process.Start(startInfo)!;
             cmd.WaitForExit();
 
-            if (cmd.ExitCode != 0)
-                throw new ApplicationException($"'{command}' failed with exit code {cmd.ExitCode}.");
+            return cmd.ExitCode;
         }
     }
 }

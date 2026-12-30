@@ -1,0 +1,4 @@
+# Only the gem lists go into the image. The site itself is mounted.
+*
+!Gemfile
+!Gemfile.lock

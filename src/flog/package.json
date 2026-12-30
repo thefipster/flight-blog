@@ -5,14 +5,14 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "fonts": "copyfiles -f node_modules/@phosphor-icons/web/src/bold/*.woff node_modules/@phosphor-icons/web/src/bold/*.woff2 node_modules/@phosphor-icons/web/src/bold/*.ttf node_modules/@phosphor-icons/web/src/bold/*.svg assets/css",
+    "fonts": "copyfiles -E -f node_modules/@phosphor-icons/web/src/bold/*.woff node_modules/@phosphor-icons/web/src/bold/*.woff2 node_modules/@phosphor-icons/web/src/bold/*.ttf node_modules/@phosphor-icons/web/src/bold/*.svg assets/css",
     "js": "rollup -c",
     "js-dev": "npm-watch js",
     "css": "sass --no-source-map --style=compressed _styles/_main.scss:assets/css/main.css",
     "css-dev": "sass --watch --update --style=expanded _styles/_main.scss:assets/css/main.css",
-    "serve": "bundle exec jekyll serve --incremental",
-    "jekyll": "bundle exec jekyll build",
-    "jekyll-dev": "bundle exec jekyll serve --incremental --livereload",
+    "serve": "docker compose run --rm --build --service-ports jekyll serve --host 0.0.0.0 --force_polling --incremental",
+    "jekyll": "docker compose run --rm --build jekyll build",
+    "jekyll-dev": "npm run serve -- --livereload",
     "build": "npm run js && npm run fonts && npm run css && npm run jekyll",
     "dev": "concurrently \"npm run js-dev\" \"npm run css-dev\" \"npm run jekyll-dev\""
   },
