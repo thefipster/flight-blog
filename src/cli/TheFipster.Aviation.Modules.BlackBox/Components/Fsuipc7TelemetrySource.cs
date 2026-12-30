@@ -1,10 +1,17 @@
 ﻿using FSUIPC;
 using TheFipster.Aviation.Domain.BlackBox;
+using TheFipster.Aviation.Modules.BlackBox.Abstractions;
 
-namespace TheFipster.Aviation.Modules.BlackBox.Models
+namespace TheFipster.Aviation.Modules.BlackBox.Components
 {
-    public class Telemetry
+    /// <summary>
+    /// Reads the telemetry from FSUIPC7, which runs next to the simulator.
+    /// </summary>
+    public sealed class Fsuipc7TelemetrySource : ITelemetrySource
     {
+        // FSUIPC7 keeps running without the simulator and sets this to 0 while it isn't connected to one
+        private Offset<byte> simulatorVersion = new Offset<byte>(0x3124);
+
         // Speeds
         private Offset<uint> indicatedAirSpeed = new Offset<uint>(0x02BC);
         private Offset<uint> groundSpeed = new Offset<uint>(0x02B4);
@@ -50,22 +57,49 @@ namespace TheFipster.Aviation.Modules.BlackBox.Models
         // Weight
         private Offset<double> loadedWeight = new Offset<double>(0x30C0);
 
-        public bool IsConnected => FSUIPCConnection.IsOpen;
-
-        public Record Get()
+        public void Connect()
         {
-            if (!IsConnected)
-                connect();
+            try
+            {
+                if (!FSUIPCConnection.IsOpen)
+                    FSUIPCConnection.Open();
+            }
+            catch (FSUIPCException ex)
+            {
+                var reason = ex.FSUIPCErrorCode == FSUIPCError.FSUIPC_ERR_NOFS
+                    ? "FSUIPC7 isn't running. Start the simulator and FSUIPC7."
+                    : $"Can't connect to FSUIPC7. Check that the simulator is running, too. {ex.Message}";
+                throw new TelemetryException(reason, ex);
+            }
 
+            refresh();
+        }
+
+        public Record Read()
+        {
             refresh();
             var timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
             var record = sanitize();
             record.Timestamp = timestamp;
             return record;
         }
-        private void connect() => FSUIPCConnection.Open();
 
-        private static void refresh() => FSUIPCConnection.Process();
+        public void Dispose() => FSUIPCConnection.Close();
+
+        private void refresh()
+        {
+            try
+            {
+                FSUIPCConnection.Process();
+            }
+            catch (FSUIPCException ex)
+            {
+                throw new TelemetryException($"FSUIPC7 doesn't respond. {ex.Message}", ex);
+            }
+
+            if (simulatorVersion.Value == 0)
+                throw new TelemetryException("The simulator isn't running, or FSUIPC7 isn't connected to it.");
+        }
 
         private Record sanitize()
         {

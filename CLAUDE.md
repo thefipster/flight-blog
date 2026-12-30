@@ -13,7 +13,7 @@ log).
   - `TheFipster.Aviation.CoreCli`: shared file, JSON and GPS helpers; `TheFipster.Aviation.Domain`: models
   - `TheFipster.Aviation.OutputComparison`: `flightcompare`, see [Compare real flights](#compare-real-flights)
 - `src/flog/`: the Jekyll site. JavaScript sources are in `_scripts/`, Sass in `_styles/`.
-- `docs/`: screenshots used by the README
+- `docs/`: screenshots used by the README, and the decision records in `adr/`
 
 ## Build, test, run
 
@@ -41,6 +41,8 @@ npm run dev      # watch and serve on http://localhost:4000; build once before, 
 - **`TheFipster.Aviation.Tests.FlightCli`** runs the CLI as a process against a temporary folder with its own settings
   file, and checks output, files and exit code. The site build tests need `npm` on the PATH, but no Docker: they put a
   stand-in for `docker` first on the PATH.
+- **`RecordTests`** are the exception: they run the `record` command inside the test process, with made-up telemetry
+  instead of FSUIPC7.
 - **`PipelineTests`** run `import`, `process` and `flog` on the sample flights in
   `TheFipster.Aviation.Tests.FlightCli/Samples`, which is laid out like a data root. They need no network, simulator or
   Docker. Run only them with `dotnet test TheFipster.Aviation.Tests.FlightCli --filter PipelineTests`.
