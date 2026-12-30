@@ -33,6 +33,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TheFipster.Aviation.Modules
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TheFipster.Aviation.Tests.FlightCli", "TheFipster.Aviation.Tests.FlightCli\TheFipster.Aviation.Tests.FlightCli.csproj", "{3B0D7C52-6E1F-4C0A-9A41-5D2E8F7B1C66}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheFipster.Aviation.OutputComparison", "TheFipster.Aviation.OutputComparison\TheFipster.Aviation.OutputComparison.csproj", "{8FE9C991-A397-450B-B124-5C1CD70BF15B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheFipster.Aviation.Tests.OutputComparison", "TheFipster.Aviation.Tests.OutputComparison\TheFipster.Aviation.Tests.OutputComparison.csproj", "{35E4CC83-BF86-4730-93FC-A6C57CFE10E9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -87,6 +91,14 @@ Global
 		{3B0D7C52-6E1F-4C0A-9A41-5D2E8F7B1C66}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3B0D7C52-6E1F-4C0A-9A41-5D2E8F7B1C66}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3B0D7C52-6E1F-4C0A-9A41-5D2E8F7B1C66}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8FE9C991-A397-450B-B124-5C1CD70BF15B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8FE9C991-A397-450B-B124-5C1CD70BF15B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8FE9C991-A397-450B-B124-5C1CD70BF15B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8FE9C991-A397-450B-B124-5C1CD70BF15B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{35E4CC83-BF86-4730-93FC-A6C57CFE10E9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{35E4CC83-BF86-4730-93FC-A6C57CFE10E9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{35E4CC83-BF86-4730-93FC-A6C57CFE10E9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{35E4CC83-BF86-4730-93FC-A6C57CFE10E9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
