@@ -30,16 +30,16 @@ namespace TheFipster.Aviation.FlightCli
         public string SimbriefPilotId => get(Setting.SimbriefPilotId);
 
         /// <summary>
-        /// Null if it isn't set, because SimToolkitPro is optional.
+        /// Null if it isn't set. The file may not exist, because the setting is optional.
         /// </summary>
         public string? SimToolkitProDatabaseFile => read(Setting.SimToolkitProDatabaseFile);
 
         /// <summary>
-        /// Throws if one of the settings is missing, or if the file or folder it points to doesn't exist.
+        /// Throws if one of the settings that aren't optional is missing, or if the file or folder it points to doesn't exist.
         /// </summary>
         public void Check(IEnumerable<Setting> settings)
         {
-            foreach (var setting in settings)
+            foreach (var setting in settings.Where(x => !x.IsOptional))
             {
                 var value = get(setting);
 

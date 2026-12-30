@@ -42,9 +42,9 @@ namespace TheFipster.Aviation.Tests.FlightCli
                 sandbox.AddFolder("site");
                 sandbox.AddSettings(new { DataRoot = dataRoot, JekyllFolder = "site" });
 
-                runCommand("import");
-                runCommand("process");
-                runCommand("flog");
+                sandbox.RunSuccessfully("import");
+                sandbox.RunSuccessfully("process");
+                sandbox.RunSuccessfully("flog");
             }
             catch
             {
@@ -85,12 +85,6 @@ namespace TheFipster.Aviation.Tests.FlightCli
         {
             var file = sandbox.AddPng(PathInFlight(RecordingAndSimToolkitPro, "Screenshot - 1.png"));
             File.SetLastWriteTimeUtc(file, DateTimeOffset.FromUnixTimeSeconds(ScreenshotTime).UtcDateTime);
-        }
-
-        private void runCommand(string verb)
-        {
-            var result = sandbox.Run(verb);
-            result.ExitCode.Should().Be(0, $"{verb} should succeed, but printed: {result.Output}");
         }
 
         private static string withoutLeg(string flight)

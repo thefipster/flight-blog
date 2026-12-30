@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using FluentAssertions;
 
 namespace TheFipster.Aviation.Tests.FlightCli
 {
@@ -77,6 +78,15 @@ namespace TheFipster.Aviation.Tests.FlightCli
         /// </summary>
         public CliResult RunWithInput(string input, params string[] args)
             => run(Root, input, args);
+
+        /// <summary>
+        /// Runs a command that is a step of the test and has to succeed.
+        /// </summary>
+        public void RunSuccessfully(string verb)
+        {
+            var result = Run(verb);
+            result.ExitCode.Should().Be(0, $"{verb} should succeed, but printed: {result.Output}");
+        }
 
         public void Dispose() => Directory.Delete(Root, recursive: true);
 

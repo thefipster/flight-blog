@@ -23,13 +23,16 @@ namespace TheFipster.Aviation.Modules.SimToolkitPro.Components
             return stkpFlight;
         }
 
-        private Landing readLanding(SQLiteConnection connection, string flightId)
+        private static Landing? readLanding(SQLiteConnection connection, string flightId)
         {
             SQLiteCommand landingCommand = connection.CreateCommand();
             landingCommand.CommandText = $"SELECT * FROM landings WHERE flightId='{flightId}'";
 
             SQLiteDataReader landingReader;
             landingReader = landingCommand.ExecuteReader();
+            if (!landingReader.HasRows)
+                return null;
+
             Landing landing = new Landing();
 
             while (landingReader.Read())

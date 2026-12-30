@@ -1,6 +1,7 @@
 ﻿using System.Data.Common;
 using TheFipster.Aviation.CoreCli;
 using TheFipster.Aviation.Domain;
+using TheFipster.Aviation.Domain.Enums;
 using TheFipster.Aviation.FlightCli.Abstractions;
 using TheFipster.Aviation.FlightCli.Extensions;
 using TheFipster.Aviation.FlightCli.Options;
@@ -12,14 +13,16 @@ namespace TheFipster.Aviation.FlightCli.Commands
     {
         private readonly FileOperations fileOperations;
         private readonly StkpOps stkpOps;
+        private readonly FlightFileScanner scanner;
 
         public ImportCollectorCommand()
         {
             fileOperations = new FileOperations();
             stkpOps = new StkpOps();
+            scanner = new FlightFileScanner();
         }
 
-        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder, Setting.NavigraphFolder, Setting.ScreenshotFolder];
+        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder, Setting.SimToolkitProDatabaseFile, Setting.NavigraphFolder, Setting.ScreenshotFolder];
 
         public void Run(ImportCollectorOptions options, Settings settings)
         {
@@ -40,6 +43,12 @@ namespace TheFipster.Aviation.FlightCli.Commands
 
         private void collectSimToolkitPro(ImportCollectorOptions options, string? databaseFile, string folder)
         {
+            if (scanner.GetFiles(folder, FileTypes.SimToolkitProJson).Any())
+            {
+                StdOut.Write(1, Emoji.GreenCircle, "The flight already has a SimToolkitPro export.");
+                return;
+            }
+
             if (databaseFile == null)
             {
                 warnAboutMissingLandingDetails($"The setting '{Setting.SimToolkitProDatabaseFile.Name}' is not set.");
@@ -56,9 +65,15 @@ namespace TheFipster.Aviation.FlightCli.Commands
             {
                 var stkpFlight = stkpOps.ReadFlight(databaseFile, options.DepartureAirport, options.ArrivalAirport);
                 if (stkpFlight == null)
+                {
                     warnAboutMissingLandingDetails($"The database has no flight from {options.DepartureAirport} to {options.ArrivalAirport}.");
-                else
-                    stkpOps.WriteFlight(folder, stkpFlight);
+                    return;
+                }
+
+                if (stkpFlight.Landing == null)
+                    warnAboutMissingLandingDetails("The database has no landing for the flight.");
+
+                stkpOps.WriteFlight(folder, stkpFlight);
             }
             catch (DbException ex)
             {
@@ -67,6 +82,6 @@ namespace TheFipster.Aviation.FlightCli.Commands
         }
 
         private static void warnAboutMissingLandingDetails(string reason)
-            => StdOut.Write(1, Emoji.YellowCircle, $"No SimToolkitPro data collected, landing details will be missing. {reason}");
+            => StdOut.Write(1, Emoji.YellowCircle, $"The landing details will be missing. {reason}");
     }
 }
