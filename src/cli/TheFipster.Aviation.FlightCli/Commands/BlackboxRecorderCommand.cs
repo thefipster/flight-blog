@@ -44,20 +44,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
                 stop.Cancel();
             });
 
-            TelemetryException? connectionLoss = null;
-            try
-            {
-                new BlackBoxRecorder(source, interval).Record(record => add(flight, record), stop.Token);
-            }
-            catch (TelemetryException ex)
-            {
-                connectionLoss = ex;
-            }
-            finally
-            {
-                // whatever ends the recording, the flight can't be repeated
-                save(folder, flight);
-            }
+            var connectionLoss = recordAndSave(source, flight, folder, stop.Token);
 
             if (flight.Records.Count == 0)
                 throw new RecordingException($"Nothing was recorded. {connectionLoss?.Message}".TrimEnd());
@@ -72,10 +59,10 @@ namespace TheFipster.Aviation.FlightCli.Commands
             }
         }
 
-        private static void checkForExistingRecording(string folder)
+        private void checkForExistingRecording(string folder)
         {
             // the files are never overwritten, so a second recording would be lost
-            var existing = Directory.EnumerateFiles(folder, "* - BlackBox.*").FirstOrDefault();
+            var existing = blackboxOps.FindRecording(folder);
             if (existing != null)
                 throw new RecordingException($"The flight already has a recording: {existing}. Move its BlackBox files out of the flight folder to record it again.");
         }
@@ -98,6 +85,27 @@ namespace TheFipster.Aviation.FlightCli.Commands
                     Console.WriteLine(ex.Message);
                     Console.WriteLine("Press Enter to try again, or Ctrl+C to cancel");
                 }
+            }
+        }
+
+        /// <summary>
+        /// Returns the reason if the connection dropped; null if the pilot stopped the recording.
+        /// </summary>
+        private TelemetryException? recordAndSave(ITelemetrySource source, BlackBoxFlight flight, string folder, CancellationToken stop)
+        {
+            try
+            {
+                new BlackBoxRecorder(source, interval).Record(record => add(flight, record), stop);
+                return null;
+            }
+            catch (TelemetryException ex)
+            {
+                return ex;
+            }
+            finally
+            {
+                // whatever ends the recording, the flight can't be repeated
+                save(folder, flight);
             }
         }
 

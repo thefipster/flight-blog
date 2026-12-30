@@ -35,6 +35,12 @@ namespace TheFipster.Aviation.Modules.BlackBox
         public GeoTagReport GeotagScreenshots(FlightImport flight, string flightFolder)
             => geotagger.GeocodeScreenshots(flight, flightFolder);
 
+        /// <summary>
+        /// One of the files of the flight's recording; null if it has none.
+        /// </summary>
+        public string? FindRecording(string folder)
+            => Directory.EnumerateFiles(folder, "* - BlackBox.*").FirstOrDefault();
+
         public void WriteJson(string folder, BlackBoxFlight bbFlight, bool overwrite = false)
             => jsonWriter.Write(folder, bbFlight, FileTypes.BlackBoxJson, bbFlight.Origin, bbFlight.Destination, overwrite);
 

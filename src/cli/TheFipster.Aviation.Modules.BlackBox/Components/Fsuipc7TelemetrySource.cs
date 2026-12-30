@@ -68,7 +68,7 @@ namespace TheFipster.Aviation.Modules.BlackBox.Components
             {
                 var reason = ex.FSUIPCErrorCode == FSUIPCError.FSUIPC_ERR_NOFS
                     ? "FSUIPC7 isn't running. Start the simulator and FSUIPC7."
-                    : $"Can't connect to FSUIPC7. {ex.Message}";
+                    : $"Can't connect to FSUIPC7. Check that the simulator is running, too. {ex.Message}";
                 throw new TelemetryException(reason, ex);
             }
 
@@ -94,8 +94,6 @@ namespace TheFipster.Aviation.Modules.BlackBox.Components
             }
             catch (FSUIPCException ex)
             {
-                // a broken connection still counts as open, which would keep Connect from opening a new one
-                FSUIPCConnection.Close();
                 throw new TelemetryException($"FSUIPC7 doesn't respond. {ex.Message}", ex);
             }
 

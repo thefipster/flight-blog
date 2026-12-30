@@ -85,5 +85,5 @@ Thanks to
 * Navigraph
 * Asobo
 * Microsoft
-* FSUIPC
+* FSUIPC7
 * and probably more stuff I'm using
