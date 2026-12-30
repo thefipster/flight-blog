@@ -25,19 +25,22 @@ dotnet test aviation.sln
 dotnet run --project TheFipster.Aviation.FlightCli -- <verb>        # --help lists the verbs
 ```
 
-Site, from `src/flog/` (Node, plus Ruby with Bundler for Jekyll):
+Site, from `src/flog/` (Node, plus a running Docker for Jekyll; no Ruby):
 
 ```sh
-npm ci && bundle install
+npm ci
 npm run build    # JavaScript, fonts, CSS, then Jekyll
-npm run dev      # watch and serve
+npm run dev      # watch and serve on http://localhost:4000; build once before, it doesn't copy the fonts
 ```
+
+`flightcli jekyll` checks that Docker is running, then runs `npm run build` in the `JekyllFolder`.
 
 - **`flightcli.json`** holds the local paths and the Simbrief pilot ID. It is gitignored; only the commands need it, not
   the build or the tests. Copy `src/cli/flightcli.example.json` to `src/cli/flightcli.json` and fill it in. The CLI
   searches it in the current folder and its parents, or takes its path with `--settings <path>`.
 - **`TheFipster.Aviation.Tests.FlightCli`** runs the CLI as a process against a temporary folder with its own settings
-  file, and checks output, files and exit code. The site build tests need `npm` on the PATH.
+  file, and checks output, files and exit code. The site build tests need `npm` on the PATH, but no
+  Docker: they put a stand-in for `docker` first on the PATH.
 - **`PipelineTests`** run `import`, `process` and `flog` on the sample flights in
   `TheFipster.Aviation.Tests.FlightCli/Samples`, which is laid out like a data root. They need no network, simulator or
   Docker. Run only them with `dotnet test TheFipster.Aviation.Tests.FlightCli --filter PipelineTests`.
@@ -75,5 +78,8 @@ dotnet run --project src/cli/TheFipster.Aviation.OutputComparison -- --old origi
   file into them, because Simbrief and SimToolkitPro files contain the pilot ID, names and remarks.
 - When you add or rename a setting in `Setting.cs`, change `flightcli.example.json` and the README with it.
 - A command lists the settings it uses in `RequiredSettings`. They are checked before it runs.
+- Ruby is pinned in `src/flog/Dockerfile`, the gems in `src/flog/Gemfile.lock`. After a change to the `Gemfile`, update
+  the lock file from `src/flog/` with `docker compose run --rm --entrypoint "bundle lock" jekyll`; add `--update` at the
+  end for newer gems. The next build picks it up.
 - The site's flight data is output of `flightcli flog`, and `assets/js` and `assets/css` are output of the npm scripts.
   All of it is gitignored: change the exporter in `Modules.Jekyll`, `_scripts/` or `_styles/` instead.

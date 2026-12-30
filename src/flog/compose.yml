@@ -1,0 +1,13 @@
+# Used by the npm scripts, see package.json.
+services:
+  jekyll:
+    build: .
+    volumes:
+      - .:/site
+    # Jekyll doesn't need the npm packages, and watching them for changes is slow.
+    tmpfs:
+      - /site/node_modules
+    # Only reachable from this PC: 4000 is the preview, 35729 its live reload.
+    ports:
+      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:35729:35729"

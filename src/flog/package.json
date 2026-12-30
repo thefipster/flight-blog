@@ -10,9 +10,9 @@
     "js-dev": "npm-watch js",
     "css": "sass --no-source-map --style=compressed _styles/_main.scss:assets/css/main.css",
     "css-dev": "sass --watch --update --style=expanded _styles/_main.scss:assets/css/main.css",
-    "serve": "bundle exec jekyll serve --incremental",
-    "jekyll": "bundle exec jekyll build",
-    "jekyll-dev": "bundle exec jekyll serve --incremental --livereload",
+    "serve": "docker compose run --rm --build --service-ports jekyll serve --host 0.0.0.0 --force_polling --incremental",
+    "jekyll": "docker compose run --rm --build jekyll build",
+    "jekyll-dev": "docker compose run --rm --build --service-ports jekyll serve --host 0.0.0.0 --force_polling --incremental --livereload",
     "build": "npm run js && npm run fonts && npm run css && npm run jekyll",
     "dev": "concurrently \"npm run js-dev\" \"npm run css-dev\" \"npm run jekyll-dev\""
   },

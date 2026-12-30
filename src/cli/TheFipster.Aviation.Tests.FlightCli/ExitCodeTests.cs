@@ -89,6 +89,32 @@ namespace TheFipster.Aviation.Tests.FlightCli
             result.Output.Should().Contain("failed with exit code 3").And.NotContain("Finished");
         }
 
+        [Fact]
+        public void FailedSiteBuild_ShowsTheOutputOfTheFailedStep()
+        {
+            addSite(buildScript: "echo page.html is broken 1>&2 && exit 3");
+
+            var result = sandbox.Run("jekyll");
+
+            result.ExitCode.Should().NotBe(0);
+            result.Output.Split('\n').Should().Contain(line => line.Trim() == "page.html is broken");
+        }
+
+        [Fact]
+        public void SiteBuildWithoutDocker_SaysThatDockerIsNotRunning()
+        {
+            addSite(buildScript: "echo npm was started");
+            sandbox.AddProgram("docker", "echo failed to connect to the docker API 1>&2\r\nexit /b 1");
+
+            var result = sandbox.Run("jekyll");
+
+            result.ExitCode.Should().NotBe(0);
+            result.Output.Should().Contain("Docker isn't running")
+                .And.Contain("failed to connect to the docker API")
+                .And.NotContain("npm was started")
+                .And.NotContain("Finished");
+        }
+
         [Theory]
         [InlineData("--help", true)]
         [InlineData("--version", true)]
@@ -111,6 +137,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
         {
             sandbox.AddFile($$"""{ "scripts": { "build": "{{buildScript}}" } }""", "site", "package.json");
             sandbox.AddSettings(new { JekyllFolder = "site" });
+            sandbox.AddProgram("docker", "exit /b 0");
         }
     }
 }

@@ -4,6 +4,8 @@ subtitle: fipster's flight log
 description: Bloglike Microsoft Flight Simulator Tracking System
 social: https://github.com/thefipster
 permalink: flights/:title:output_ext
+# Times of the flights are shown in this zone. Without it, Jekyll would use UTC, the zone of its container.
+timezone: Europe/Berlin
 
 markdown: kramdown
 
@@ -16,6 +18,8 @@ exclude:
 - rollup.config.js
 - package.json
 - package-lock.json
+- Dockerfile
+- compose.yml
 - examples
 - _sass
 - _scripts

@@ -28,6 +28,26 @@ with `--settings <path>`. Relative paths in the file start at the file's own fol
 
 Jekyll static page generator using the cli output to generate the flog (flight log).
 
+It needs Node.js and [Docker Desktop](https://www.docker.com/products/docker-desktop/). Jekyll runs in a container, so you
+don't have to install Ruby.
+
+### Build
+
+1. From `src/flog/`, run `npm ci` once.
+2. Start Docker Desktop.
+3. From `src/cli/`, run `dotnet run --project TheFipster.Aviation.FlightCli -- jekyll`. It needs the `JekyllFolder` setting.
+   `npm run build` in `src/flog/` does the same without the CLI.
+
+The site is written to `src/flog/_site`. The first build takes longer, because it creates the container image.
+
+### Preview
+
+1. Build the site once, so that the fonts are in place.
+2. From `src/flog/`, run `npm run dev` and open <http://localhost:4000>.
+
+Changes to pages, scripts and styles show up without a restart, and the browser reloads by itself. With all flights
+exported, that takes up to half a minute. Stop the preview with Ctrl+C. A change to `_config.yml` needs a restart.
+
 ## Showcase
 
 ### Landing page

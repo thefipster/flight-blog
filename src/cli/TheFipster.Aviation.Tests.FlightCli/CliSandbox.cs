@@ -9,6 +9,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
     public sealed class CliSandbox : IDisposable
     {
         private const string DefaultSettingsFile = "flightcli.json";
+        private const string ProgramFolder = "programs";
 
         public CliSandbox()
         {
@@ -48,6 +49,12 @@ namespace TheFipster.Aviation.Tests.FlightCli
         public string AddSettings(object settings, string filename = DefaultSettingsFile)
             => AddFile(JsonSerializer.Serialize(settings), filename);
 
+        /// <summary>
+        /// Adds a batch file that the CLI finds before any installed program with the same name.
+        /// </summary>
+        public void AddProgram(string name, string script)
+            => AddFile($"@echo off\r\n{script}\r\n", ProgramFolder, $"{name}.cmd");
+
         public CliResult Run(params string[] args)
             => RunIn(Root, args);
 
@@ -63,6 +70,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
             startInfo.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "flightcli.dll"));
             foreach (var arg in args)
                 startInfo.ArgumentList.Add(arg);
+            startInfo.Environment["PATH"] = PathTo(ProgramFolder) + Path.PathSeparator + startInfo.Environment["PATH"];
 
             using var process = Process.Start(startInfo)!;
             process.StandardInput.Close();
