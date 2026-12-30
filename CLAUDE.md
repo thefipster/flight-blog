@@ -1,6 +1,6 @@
 # aviation
 
-A blog-like tracker for Microsoft Flight Simulator flights. A .NET 8 CLI (`flightcli`) records flights, imports data from
+A blog-like tracker for Microsoft Flight Simulator flights. A .NET 10 CLI (`flightcli`) records flights, imports data from
 external tools (Simbrief, SimToolkitPro, Navigraph, OurAirports) and exports it for a Jekyll site, the "flog" (flight
 log).
 

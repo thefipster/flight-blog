@@ -8,6 +8,8 @@ Command line interface to track your flight and output data to be used by jekyll
 
 ### Setup
 
+The CLI needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+
 1. Copy `src/cli/flightcli.example.json` to `src/cli/flightcli.json`. Git ignores the copy.
 2. Set `DataRoot` to the folder with your flight data. These paths are derived from it, and each can be overridden:
 

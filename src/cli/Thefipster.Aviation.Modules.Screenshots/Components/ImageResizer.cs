@@ -4,7 +4,7 @@ namespace Thefipster.Aviation.Modules.Screenshots.Components
 {
     public class ImageResizer
     {
-        public void Resize(string original, string resized, int width, int height, bool overwrite = false)
+        public void Resize(string original, string resized, uint width, uint height, bool overwrite = false)
         {
             if (!original.Contains(".jpg"))
                 throw new ArgumentException("original image needs to be a jpg image.");
