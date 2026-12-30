@@ -37,7 +37,8 @@ namespace TheFipster.Aviation.Tests.FlightCli
             {
                 sandbox.AddSamples(dataRoot);
                 addScreenshot();
-                addSiteFolders();
+                // as on a fresh clone, none of the folders that flog writes to exist
+                sandbox.AddFolder("site");
                 sandbox.AddSettings(new { DataRoot = dataRoot, JekyllFolder = "site" });
 
                 runCommand("import");
@@ -84,14 +85,6 @@ namespace TheFipster.Aviation.Tests.FlightCli
             var file = PathInFlight(RecordingAndSimToolkitPro, "Screenshot - 1.png");
             File.WriteAllBytes(file, Convert.FromBase64String(OnePixelPng));
             File.SetLastWriteTimeUtc(file, DateTimeOffset.FromUnixTimeSeconds(ScreenshotTime).UtcDateTime);
-        }
-
-        // flog doesn't create these yet
-        private void addSiteFolders()
-        {
-            sandbox.AddFolder("site", "_posts");
-            sandbox.AddFolder("site", "_data");
-            sandbox.AddFolder("site", "assets", "api", "flights");
         }
 
         private void runCommand(string verb)

@@ -33,5 +33,8 @@ namespace TheFipster.Aviation.Modules.Jekyll.Components
 
             return result.ToList();
         }
+
+        public List<AirportMeta> GetAllAirports(OurAirportFinder airports)
+            => airports.Airports.Select(x => new AirportMeta(x)).ToList();
     }
 }

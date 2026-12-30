@@ -165,6 +165,24 @@ namespace TheFipster.Aviation.Tests.FlightCli
             => names(run.Api("airports-planned.json")).Should().BeEquivalentTo(
                 "EGLL", "EIDW", "EGGP", "KTEX", "KPGA", "KPHX", "KSEA", "CYBL", "CYVR");
 
+        // the sample airports, in the format that _airportmap.js reads
+        [Fact]
+        public void AirportMap_ShowsAllAirports()
+            => run.Api("airports-all.json").EnumerateArray()
+                .Select(x => (x.GetProperty("i").GetString(), x.GetProperty("t").GetInt32(), x.GetProperty("p")[0].GetDouble(), x.GetProperty("p")[1].GetDouble()))
+                .Should().BeEquivalentTo(
+                [
+                    ("CYBL", 1, 49.9508, -125.271),
+                    ("CYVR", 2, 49.1939, -123.184),
+                    ("EGGP", 1, 53.3336, -2.8497),
+                    ("EGLL", 2, 51.4706, -0.4619),
+                    ("EIDW", 2, 53.4287, -6.2621),
+                    ("KPGA", 1, 36.9242, -111.4477),
+                    ("KPHX", 2, 33.4353, -112.0059),
+                    ("KSEA", 2, 47.4479, -122.3103),
+                    ("KTEX", 1, 37.9538, -107.908),
+                ]);
+
         [Fact]
         public void Aircraft_IsParkedWhereTheLastFlightEnded()
         {
