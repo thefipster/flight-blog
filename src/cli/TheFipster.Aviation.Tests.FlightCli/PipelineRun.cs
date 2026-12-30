@@ -36,7 +36,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
             try
             {
                 sandbox.AddSamples(dataRoot);
-                addScreenshot();
+                sandbox.AddScreenshot(dataRoot, RecordingAndSimToolkitPro, ScreenshotTime);
                 File.WriteAllText(PathInFlight(RecordingAndSimToolkitPro, "Landing.mp4"), LandingReplay);
                 // as on a fresh clone, none of the folders that flog writes to exist
                 sandbox.AddFolder("site");
@@ -61,7 +61,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
         /// The flight file of a sample flight.
         /// </summary>
         public JsonElement Flight(string flight)
-            => readJson(PathInFlight(flight, "Flight.json"));
+            => CliSandbox.ReadJson(PathInFlight(flight, "Flight.json"));
 
         /// <summary>
         /// The lines of the only post for a sample flight.
@@ -73,28 +73,16 @@ namespace TheFipster.Aviation.Tests.FlightCli
             => Api("flights", $"{shortName(flight)}-gps.json");
 
         public JsonElement Api(params string[] segments)
-            => readJson(PathInSite(["assets", "api", .. segments]));
+            => CliSandbox.ReadJson(PathInSite(["assets", "api", .. segments]));
 
         public string PathInSite(params string[] segments)
             => sandbox.PathTo(["site", .. segments]);
 
         private string PathInFlight(string flight, string file)
-            => sandbox.PathTo(dataRoot, "Worldtour", "Flights", flight, $"{withoutLeg(flight)} - {file}");
-
-        private void addScreenshot()
-        {
-            var file = sandbox.AddPng(PathInFlight(RecordingAndSimToolkitPro, "Screenshot - 1.png"));
-            File.SetLastWriteTimeUtc(file, DateTimeOffset.FromUnixTimeSeconds(ScreenshotTime).UtcDateTime);
-        }
-
-        private static string withoutLeg(string flight)
-            => flight["0002 - ".Length..];
+            => sandbox.PathInFlight(dataRoot, flight, file);
 
         // "0002 - EGLL - EIDW" is "2-EGLL-EIDW" on the site
         private static string shortName(string flight)
             => flight.Replace(" ", string.Empty).TrimStart('0');
-
-        private static JsonElement readJson(string file)
-            => JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(file));
     }
 }

@@ -5,24 +5,16 @@ namespace TheFipster.Aviation.Modules.SimToolkitPro.Components
 {
     public class SimToolkitProTrackExtracter
     {
-        public Track? FromText(string? trackedGeoJson, string departure, string arrival)
-        {
-            if (string.IsNullOrWhiteSpace(trackedGeoJson))
-                return null;
-
-            Track track = FromText(trackedGeoJson);
-            track.Departure = departure;
-            track.Arrival = arrival;
-
-            return track;
-        }
-
+        /// <returns>Null if there is no track or it has no coordinates.</returns>
         public Track? FromText(string? trackedGeoJson)
         {
             if (string.IsNullOrWhiteSpace(trackedGeoJson))
                 return null;
 
-            return new JsonReader<Track>().FromText(trackedGeoJson);
+            var track = new JsonReader<Track>().FromText(trackedGeoJson);
+            var coordinates = track.Features?.FirstOrDefault()?.Geometry?.Coordinates;
+
+            return coordinates?.Count > 0 ? track : null;
         }
     }
 }

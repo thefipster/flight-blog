@@ -31,7 +31,8 @@ namespace TheFipster.Aviation.Modules.Jekyll.Components
                 var distance = flight.GetDistanceFlownKm();
 
                 var name = flight.GetName();
-                var milage = (int)Math.Round(fuelUsed / (distance / 100d), 0);
+                // a flight without a track has no distance
+                var milage = distance > 0 ? (int)Math.Round(fuelUsed / (distance / 100d), 0) : 0;
 
                 while (!fuelMap.TryAdd(int.Parse(flight.FlightNumber), (name, milage)))
                 {

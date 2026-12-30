@@ -11,27 +11,33 @@ namespace TheFipster.Aviation.Modules.SimToolkitPro.Components
     {
         private readonly FlightFileScanner scanner;
         private readonly FlightMeta meta;
-        private readonly JsonReader<Track> trackReader;
+        private readonly SimToolkitProScanner logbookScanner;
+        private readonly SimToolkitProTrackExtracter trackExtracter;
 
         public SimToolkitProGeotagger()
         {
             scanner = new FlightFileScanner();
             meta = new FlightMeta();
-            trackReader = new JsonReader<Track>();
+            logbookScanner = new SimToolkitProScanner();
+            trackExtracter = new SimToolkitProTrackExtracter();
         }
 
+        /// <returns>A report without geotags if the logbook lacks the track or one of the times.</returns>
         public GeoTagReport GeocodeScreenshots(FlightImport flight, string folder)
         {
-            if (!flight.HasSimToolkitPro || !flight.HasTrack)
+            if (flight.SimToolkitPro == null)
                 throw new MissingConfigException("No SimtoolkitPro available");
 
             var departure = meta.GetDeparture(folder);
             var arrival = meta.GetArrival(folder);
 
-            var logbook = flight.SimToolkitPro.Logbook;
-            var track = trackReader.FromText(logbook.TrackedGeoJson);
-
             var report = new GeoTagReport(departure, arrival);
+
+            var stats = logbookScanner.Scan(flight.SimToolkitPro);
+            var track = trackExtracter.FromText(flight.SimToolkitPro.Logbook.TrackedGeoJson);
+            if (track == null || stats.DepartureTime is not int start || stats.ArrivalTime is not int end)
+                return report;
+
             var screenshots = scanner.GetFiles(folder, FileTypes.Screenshot);
             foreach (var screenshot in screenshots)
             {
@@ -41,7 +47,7 @@ namespace TheFipster.Aviation.Modules.SimToolkitPro.Components
 
                 var dateTaken = DateTime.Compare(created, modified) < 0 ? created : modified;
                 var unixDate = ((DateTimeOffset)dateTaken).ToUnixTimeSeconds();
-                var tag = getTagFromTrack(logbook, track, screenshot, unixDate);
+                var tag = getTagFromTrack(start, end, track, screenshot, unixDate);
 
                 if (tag != null)
                     report.GeoTags.Add(tag);
@@ -51,11 +57,9 @@ namespace TheFipster.Aviation.Modules.SimToolkitPro.Components
             return report;
         }
 
-        private GeoTag? getTagFromTrack(Logbook logbook, Track? track, string screenshot, long unixDate)
+        private GeoTag? getTagFromTrack(int start, int end, Track track, string screenshot, long unixDate)
         {
             var coordinates = track.Features.First().Geometry.Coordinates;
-            var start = int.Parse(logbook.ActualDep);
-            var end = int.Parse(logbook.ActualArr);
             var duration = end - start;
             var step = (float)duration / coordinates.Count();
 

@@ -53,7 +53,8 @@ namespace TheFipster.Aviation.FlightCli.Commands
                     var file = scanner.GetFile(folder, FileTypes.FlightJson);
                     var flight = flightReader.FromFile(file);
 
-                    flight = GenerateTrack(flight);
+                    warnAboutMissingValues(folder, flight);
+                    flight = GenerateTrack(folder, flight);
                     flight = GenerateGeoTags(folder, flight);
                     flight = MergeStatsFromStkp(flight);
                     flight = MergeStatsFromBlackbox(flight);
@@ -69,6 +70,16 @@ namespace TheFipster.Aviation.FlightCli.Commands
                     StdOut.Write(2, Emoji.YellowCircle, "skipping, there is no flight file");
                 }
             });
+        }
+
+        private void warnAboutMissingValues(string folder, FlightImport flight)
+        {
+            if (flight.SimToolkitPro == null)
+                return;
+
+            var missing = stkpOps.FindMissingValues(flight.SimToolkitPro);
+            if (missing.Count > 0)
+                StdOut.Write(2, Emoji.YellowCircle, $"{Path.GetFileName(folder)}: the SimToolkitPro logbook is incomplete, missing: {string.Join(", ", missing)}");
         }
 
         private FlightImport GenerateRouteDistance(FlightImport flight)
@@ -204,7 +215,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
                 }
             }
 
-            if (flight.HasSimToolkitPro && flight.HasTrack)
+            if (flight.HasSimToolkitPro)
             {
                 var tags = stkpOps.GeotagScreenshots(flight, folder);
                 if (tags.GeoTags.Count > 0)
@@ -261,7 +272,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
             return flight;
         }
 
-        public FlightImport GenerateTrack(FlightImport flight)
+        public FlightImport GenerateTrack(string folder, FlightImport flight)
         {
             if (flight.HasBlackbox)
             {
@@ -271,16 +282,16 @@ namespace TheFipster.Aviation.FlightCli.Commands
                 return flight;
             }
 
-            if (flight.HasSimToolkitPro)
+            var geojson = stkpOps.ExtractTrack(flight.SimToolkitPro);
+            if (geojson != null)
             {
-                var geojson = stkpOps.ExtractTrack(flight.SimToolkitPro);
                 var compressed = stkpOps.CompressTrack(geojson);
                 var track = compressed.Features.First().Geometry.Coordinates.Select(x => new Coordinate(x));
                 flight.Track = track;
                 return flight;
             }
 
-            StdOut.Write(2, Emoji.RedCircle, "no track found.");
+            StdOut.Write(2, Emoji.RedCircle, $"{Path.GetFileName(folder)}: no track found.");
             return flight;
         }
     }

@@ -38,6 +38,9 @@ namespace TheFipster.Aviation.Modules.Jekyll.Components
 
                 var flightFile = scanner.GetFile(folder, FileTypes.FlightJson);
                 var flight = flightReader.FromFile(flightFile);
+                if (!flight.HasTrack)
+                    return;
+
                 var track = flight.Track.Select(x => new List<decimal>() { x.Latitude.RoundToSignificantDigits(5), x.Longitude.RoundToSignificantDigits(5) }).ToList();
                 var name = flight.Departure + " - " + flight.Arrival;
                 var uri = MetaInformation.GeneratePostUrl(flight.FlightNumber, flight.Departure, flight.Arrival);

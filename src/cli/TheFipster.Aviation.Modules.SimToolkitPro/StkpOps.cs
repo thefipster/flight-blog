@@ -35,11 +35,16 @@ namespace TheFipster.Aviation.Modules.SimToolkitPro
         public LogbookStats ScanFlight(SimToolkitProFlight stkpFlight)
             => scanner.Scan(stkpFlight);
 
+        /// <returns>The names of the values that processing uses, but the logbook doesn't have.</returns>
+        public IReadOnlyList<string> FindMissingValues(SimToolkitProFlight stkpFlight)
+            => scanner.FindMissingValues(stkpFlight);
+
         /// <returns>Null if the database has no flight between the airports.</returns>
         public SimToolkitProFlight? ReadFlight(string stkpUserDbFile, string departure, string arrival)
             => reader.Read(stkpUserDbFile, departure, arrival);
 
-        public Track? ExtractTrack(SimToolkitProFlight stkpFlight)
+        /// <returns>Null if the logbook has no usable track.</returns>
+        public Track? ExtractTrack(SimToolkitProFlight? stkpFlight)
             => trackmaker.FromText(stkpFlight?.Logbook?.TrackedGeoJson);
 
         public void WriteFlight(string folder, SimToolkitProFlight stkpFlight, bool overwrite = false)
