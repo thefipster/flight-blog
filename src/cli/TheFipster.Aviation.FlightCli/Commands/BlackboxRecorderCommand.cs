@@ -17,7 +17,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
         private readonly FlightFinder finder = new();
 
         public BlackboxRecorderCommand()
-            : this(() => new Fsuipc7TelemetrySource(), TimeSpan.FromSeconds(1)) { }
+            : this(() => new SimConnectTelemetrySource(), TimeSpan.FromSeconds(1)) { }
 
         public BlackboxRecorderCommand(Func<ITelemetrySource> createSource, TimeSpan interval)
         {

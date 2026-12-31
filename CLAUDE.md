@@ -42,7 +42,10 @@ npm run dev      # watch and serve on http://localhost:4000; build once before, 
   file, and checks output, files and exit code. The site build tests need `npm` on the PATH, but no Docker: they put a
   stand-in for `docker` first on the PATH.
 - **`RecordTests`** are the exception: they run the `record` command inside the test process, with made-up telemetry
-  instead of FSUIPC7.
+  instead of the simulator.
+- **`TelemetryConversionTests`** check the conversion from simulator values to a telemetry record. They don't notice a wrong
+  name, unit or type in the `[SimConnect]` attributes of `SimulatorValues`: after a change there, run `record` against a
+  running simulator.
 - **`PipelineTests`** run `import`, `process` and `flog` on the sample flights in
   `TheFipster.Aviation.Tests.FlightCli/Samples`, which is laid out like a data root. They need no network, simulator or
   Docker. Run only them with `dotnet test TheFipster.Aviation.Tests.FlightCli --filter PipelineTests`.

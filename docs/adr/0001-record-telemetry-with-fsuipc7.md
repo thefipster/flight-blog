@@ -1,5 +1,7 @@
 # Record telemetry with FSUIPC7 instead of SimConnect
 
+Superseded by [ADR 0002](0002-record-telemetry-with-simconnect.md).
+
 The recorder reads its telemetry from FSUIPC7, although Microsoft's SimConnect would need no additional program next to
 the simulator. All existing recordings were made through FSUIPC, FSUIPC7 supports both MSFS 2020 and MSFS 2024, and its
 client library is a NuGet package, so the solution builds without the simulator SDK. A SimConnect client was started and

@@ -29,9 +29,10 @@ with `--settings <path>`. Relative paths in the file start at the file's own fol
 
 ### Record a flight
 
-Start the simulator and [FSUIPC7](https://fsuipc.com/fsuipc7/), then run `record -d <departure> -a <arrival>`. Press Enter
-to start and to stop. If the connection drops, the CLI saves the records collected so far and stops recording. It never
-overwrites a recording: to record a flight again, move its BlackBox files out of the flight folder first.
+Start the simulator and load the flight, then run `record -d <departure> -a <arrival>` on the same PC. Press Enter to start
+and to stop. The CLI reads the telemetry through SimConnect, which is part of the simulator, so nothing else has to be
+installed. If the connection drops, the CLI saves the records collected so far and stops recording. It never overwrites a
+recording: to record a flight again, move its BlackBox files out of the flight folder first.
 
 ## Flight Blog
 
@@ -87,5 +88,5 @@ Thanks to
 * Navigraph
 * Asobo
 * Microsoft
-* FSUIPC7
+* SimConnect.NET
 * and probably more stuff I'm using
