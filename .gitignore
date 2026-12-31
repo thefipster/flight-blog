@@ -142,6 +142,7 @@ _NCrunch*
 *.v1
 
 .vs/
+.idea/
 
 # Claude Code worktrees
 .claude/worktrees/
