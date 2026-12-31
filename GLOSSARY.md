@@ -10,7 +10,7 @@ The position, speeds, altitudes, fuel, engine and aircraft state at one moment o
 _Avoid_: tick, sample
 
 **Telemetry source**:
-Where the recorder gets its telemetry records from. In production this is FSUIPC7.
+Where the recorder gets its telemetry records from. In production this is the simulator itself, through SimConnect.
 _Avoid_: telemetry provider
 
 **Recording**:
