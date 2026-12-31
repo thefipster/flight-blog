@@ -12,18 +12,21 @@ namespace TheFipster.Aviation.Modules.BlackBox.Components
     {
         private const uint PauseEventId = 1;
 
-        // the simulator can hang for a while, and that must not end the recording
+        // the simulator can hang for 10 seconds and more, and that must not end the recording
         private static readonly TimeSpan responseTimeout = TimeSpan.FromSeconds(30);
 
         private SimConnectClient? client;
         private CancellationTokenSource simulatorClosed = new();
-        private volatile bool isPaused;
+        private volatile uint pauseFlags;
 
         public void Connect()
         {
             Dispose();
             simulatorClosed = new CancellationTokenSource();
-            isPaused = false;
+            pauseFlags = 0;
+
+            // by default, the library writes every message to a log file that it never shortens
+            SimConnectLogger.Configure(SimConnectLogger.LogLevel.Warning);
 
             client = new SimConnectClient("flightcli");
             client.RawMessageReceived += onMessage;
@@ -53,7 +56,7 @@ namespace TheFipster.Aviation.Modules.BlackBox.Components
                 throw new InvalidOperationException("Connect to the simulator before reading.");
 
             var values = waitFor(client.SimVars.GetAsync<SimulatorValues>(cancellationToken: simulatorClosed.Token));
-            return values.ToRecord(DateTimeOffset.Now.ToUnixTimeSeconds(), isPaused);
+            return values.ToRecord(DateTimeOffset.Now.ToUnixTimeSeconds(), pauseFlags);
         }
 
         public void Dispose()
@@ -97,9 +100,8 @@ namespace TheFipster.Aviation.Modules.BlackBox.Components
 
         private void onSystemEvent(object? sender, SimSystemEventReceivedEventArgs systemEvent)
         {
-            // each kind of pause has its own flag, such as active pause or the menu
             if (systemEvent.EventId == PauseEventId)
-                isPaused = systemEvent.Data != 0;
+                pauseFlags = systemEvent.Data;
         }
     }
 }

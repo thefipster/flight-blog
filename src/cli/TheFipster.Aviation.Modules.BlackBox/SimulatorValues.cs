@@ -14,6 +14,9 @@ namespace TheFipster.Aviation.Modules.BlackBox
         private const double LitersPerGallon = 3.78541;
         private const double KilogramsPerPound = 0.45359237;
 
+        // FSUIPC7 delivered the flaps handle on this scale, and the limits between the positions refer to it
+        private const int FullFlaps = 16383;
+
         // Speeds
         [SimConnect("AIRSPEED INDICATED", "knots")] public double IndicatedAirSpeedKnots;
         [SimConnect("AIRSPEED TRUE", "knots")] public double TrueAirSpeedKnots;
@@ -60,7 +63,8 @@ namespace TheFipster.Aviation.Modules.BlackBox
         /// Converts the values to the recording format. Where FSUIPC7 delivered whole numbers, the decimals are cut off
         /// instead of rounded, as in the earlier recordings.
         /// </summary>
-        public readonly Record ToRecord(long timestamp, bool isPaused) => new()
+        /// <param name="pauseFlags">One flag for each kind of pause, such as active pause or the menu; 0 if not paused.</param>
+        public readonly Record ToRecord(long timestamp, uint pauseFlags) => new()
         {
             Timestamp = timestamp,
 
@@ -98,7 +102,7 @@ namespace TheFipster.Aviation.Modules.BlackBox
             Engine2N2Percent = Math.Round(Engine2N2Percent, 1),
             PlaneWeightKg = WeightPounds * KilogramsPerPound,
 
-            IsPaused = isPaused,
+            IsPaused = pauseFlags != 0,
             ApuActive = (byte)ApuGeneratorActive
         };
 
@@ -114,7 +118,7 @@ namespace TheFipster.Aviation.Modules.BlackBox
         };
 
         // The A32NX divides the handle's way into fifths, because 1 and 1+F count as positions of their own
-        private readonly string getFlapsConfig() => (FlapsHandleFraction * 16383) switch
+        private readonly string getFlapsConfig() => (FlapsHandleFraction * FullFlaps) switch
         {
             > 14000 => "4",
             > 10000 => "3",

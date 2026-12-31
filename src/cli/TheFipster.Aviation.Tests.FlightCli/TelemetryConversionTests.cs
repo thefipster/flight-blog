@@ -13,7 +13,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
         /// <summary>
         /// Values read from MSFS 2024: the A32NX on runway 23L in Düsseldorf, with idling engines and flaps 1+F.
         /// </summary>
-        private static readonly SimulatorValues OnTheRunway = new()
+        private static readonly SimulatorValues onTheRunway = new()
         {
             IndicatedAirSpeedKnots = 25.646505,
             TrueAirSpeedKnots = 25.526251,
@@ -48,7 +48,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
         [Fact]
         public void ValuesOfAParkedAircraft_BecomeARecordInTheRecordingFormat()
         {
-            var record = OnTheRunway.ToRecord(1798743466, isPaused: false);
+            var record = onTheRunway.ToRecord(1798743466, pauseFlags: 0);
 
             record.Should().BeEquivalentTo(new
             {
@@ -106,11 +106,15 @@ namespace TheFipster.Aviation.Tests.FlightCli
         public void BrakeIndicator_NamesTheBrakedSide(int indicator, string expected)
             => convert(new() { BrakeIndicator = indicator }).BrakesActivated.Should().Be(expected);
 
+        // the flags of full pause, active pause, simulation pause and the menu
         [Theory]
-        [InlineData(true)]
-        [InlineData(false)]
-        public void Pause_IsRecorded(bool isPaused)
-            => new SimulatorValues().ToRecord(1798743466, isPaused).IsPaused.Should().Be(isPaused);
+        [InlineData(0, false)]
+        [InlineData(1, true)]
+        [InlineData(4, true)]
+        [InlineData(8, true)]
+        [InlineData(16, true)]
+        public void EveryKindOfPause_IsRecorded(uint pauseFlags, bool expected)
+            => new SimulatorValues().ToRecord(1798743466, pauseFlags).IsPaused.Should().Be(expected);
 
         [Theory]
         [InlineData(1, 1)]
@@ -178,6 +182,6 @@ namespace TheFipster.Aviation.Tests.FlightCli
             record.CompassHeadingRadians.Should().Be(330);
         }
 
-        private static Record convert(SimulatorValues values) => values.ToRecord(1798743466, isPaused: false);
+        private static Record convert(SimulatorValues values) => values.ToRecord(1798743466, pauseFlags: 0);
     }
 }
