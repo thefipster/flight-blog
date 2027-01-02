@@ -23,7 +23,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Common", "Common", "{667985
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Thefipster.Aviation.Modules.Screenshots", "Thefipster.Aviation.Modules.Screenshots\Thefipster.Aviation.Modules.Screenshots.csproj", "{7F0978F5-F058-4B46-8E24-0E775F413402}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TheFipster.Aviation.Modules.Jekyll", "TheFipster.Aviation.Modules.Jekyll\TheFipster.Aviation.Modules.Jekyll.csproj", "{785A9DB5-8CD9-4464-B9AF-A4E79AD288AA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TheFipster.Aviation.Modules.Flog", "TheFipster.Aviation.Modules.Flog\TheFipster.Aviation.Modules.Flog.csproj", "{785A9DB5-8CD9-4464-B9AF-A4E79AD288AA}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{0137FFC2-C78D-483F-8BAD-960F09B75897}"
 EndProject

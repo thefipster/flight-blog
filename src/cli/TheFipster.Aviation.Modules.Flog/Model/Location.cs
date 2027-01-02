@@ -5,7 +5,7 @@ using TheFipster.Aviation.Domain.Simbrief;
 using TheFipster.Aviation.Domain.Geo;
 using TheFipster.Aviation.Domain.Simbrief.Kml;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Model
+namespace TheFipster.Aviation.Modules.Flog.Model
 {
     internal class Location
     {

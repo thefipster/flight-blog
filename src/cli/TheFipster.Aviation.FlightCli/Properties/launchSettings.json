@@ -19,11 +19,6 @@
       "commandLineArgs": "process",
       "hotReloadEnabled": false
     },
-    "flightcli jekyll": {
-      "commandName": "Project",
-      "commandLineArgs": "jekyll",
-      "hotReloadEnabled": false
-    },
     "flightcli newflight": {
       "commandName": "Project",
       "commandLineArgs": "newflight",

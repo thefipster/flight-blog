@@ -2,7 +2,7 @@
 using TheFipster.Aviation.Domain.OurAirports;
 using TheFipster.Aviation.Domain.Simbrief;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Model
+namespace TheFipster.Aviation.Modules.Flog.Model
 {
     internal class Aircraft
     {

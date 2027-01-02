@@ -5,9 +5,9 @@ using TheFipster.Aviation.Domain.Enums;
 using TheFipster.Aviation.Domain.Geo;
 using TheFipster.Aviation.Domain.Simbrief;
 using TheFipster.Aviation.Domain.Simbrief.Kml;
-using TheFipster.Aviation.Modules.Jekyll.Model;
+using TheFipster.Aviation.Modules.Flog.Model;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Components
+namespace TheFipster.Aviation.Modules.Flog.Components
 {
     internal class FlightGpsExporter
     {

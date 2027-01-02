@@ -1,11 +1,11 @@
 ﻿using TheFipster.Aviation.Domain;
-using TheFipster.Aviation.Modules.Jekyll.Model;
+using TheFipster.Aviation.Modules.Flog.Model;
 using TheFipster.Aviation.CoreCli;
 using TheFipster.Aviation.Domain.Enums;
 using TheFipster.Aviation.Modules.Airports.Components;
 using TheFipster.Aviation.Domain.OurAirports;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Components
+namespace TheFipster.Aviation.Modules.Flog.Components
 {
     public class FrontMatterPostExporter
     {

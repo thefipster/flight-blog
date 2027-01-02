@@ -5,7 +5,7 @@ using TheFipster.Aviation.Modules.Airports.Components;
 using TheFipster.Aviation.Domain.OurAirports;
 using TheFipster.Aviation.Domain.Simbrief;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Components
+namespace TheFipster.Aviation.Modules.Flog.Components
 {
     internal class AircraftExporter
     {

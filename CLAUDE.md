@@ -33,7 +33,7 @@ npm run build    # JavaScript, fonts, CSS, then Jekyll
 npm run dev      # watch and serve on http://localhost:4000; build once before, it doesn't copy the fonts
 ```
 
-`flightcli jekyll` checks that Docker is running, then runs `npm run build` in the `JekyllFolder`.
+`flightcli build` checks that Docker is running, then runs `npm run build` in the `FlogFolder`.
 
 - **`flightcli.json`** holds the local paths and the Simbrief pilot ID. It is gitignored; only the commands need it, not
   the build or the tests. Copy `src/cli/flightcli.example.json` to `src/cli/flightcli.json` and fill it in. The CLI
@@ -64,7 +64,8 @@ dotnet run --project src/cli/TheFipster.Aviation.OutputComparison -- --old origi
 ```
 
 - **Versions:** `--old` and `--new` take a branch, tag or commit whose CLI reads the JSON settings file. Without `--new`,
-  it uses the files in the current checkout, committed or not.
+  it uses the files in the current checkout, committed or not. The settings file it writes for them also has the former
+  name of a renamed setting (`JekyllFolder`, now `FlogFolder`), because older versions know only that one.
 - **Exit code:** 0 without differences, 1 with differences, 2 if the comparison failed.
 - **Result:** every difference has to be one you intended. List the intended ones in the pull request, but don't paste the
   report: it can contain personal details from the flight files.
@@ -87,4 +88,4 @@ dotnet run --project src/cli/TheFipster.Aviation.OutputComparison -- --old origi
   the lock file from `src/flog/` with `docker run --rm -v .:/site -w /site <image> bundle lock`, where `<image>` is the
   one in the `Dockerfile`. Add `--update` for newer gems. The next build picks it up.
 - The site's flight data is output of `flightcli flog`, and `assets/js` and `assets/css` are output of the npm scripts.
-  All of it is gitignored: change the exporter in `Modules.Jekyll`, `_scripts/` or `_styles/` instead.
+  All of it is gitignored: change the exporter in `Modules.Flog`, `_scripts/` or `_styles/` instead.

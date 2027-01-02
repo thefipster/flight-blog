@@ -2,10 +2,10 @@
 using TheFipster.Aviation.CoreCli.Extensions;
 using TheFipster.Aviation.Domain.Enums;
 using TheFipster.Aviation.Domain;
-using TheFipster.Aviation.Modules.Jekyll.Model;
+using TheFipster.Aviation.Modules.Flog.Model;
 using System.Collections.Concurrent;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Components
+namespace TheFipster.Aviation.Modules.Flog.Components
 {
     internal class TrackExporter
     {

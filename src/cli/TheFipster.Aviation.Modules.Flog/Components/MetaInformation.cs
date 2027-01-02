@@ -1,6 +1,6 @@
 ﻿using TheFipster.Aviation.Domain;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Components
+namespace TheFipster.Aviation.Modules.Flog.Components
 {
     internal class MetaInformation
     {

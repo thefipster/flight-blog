@@ -2,7 +2,7 @@
 using TheFipster.Aviation.CoreCli;
 using TheFipster.Aviation.Domain.Enums;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Components
+namespace TheFipster.Aviation.Modules.Flog.Components
 {
     public class ScreenshotExporter
     {

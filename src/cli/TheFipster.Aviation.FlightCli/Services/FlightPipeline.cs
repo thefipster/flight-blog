@@ -18,8 +18,8 @@ namespace TheFipster.Aviation.FlightCli.Services
             .. new ImportCollectorCommand().RequiredSettings,
             .. new ImportCombinerCommand().RequiredSettings,
             .. new ImportProcessorCommand().RequiredSettings,
-            .. new JekyllCreateCommand().RequiredSettings,
-            .. new JekyllBuildCommand().RequiredSettings,
+            .. new FlogCreateCommand().RequiredSettings,
+            .. new FlogBuildCommand().RequiredSettings,
         ];
 
         internal static void Run(Leg leg, Settings settings)
@@ -33,8 +33,8 @@ namespace TheFipster.Aviation.FlightCli.Services
             CommandRunner.ExecuteGenericFlightCommand<ImportProcessorCommand, ImportProcessorOptions>(leg.From, leg.To, settings);
 
             // generate the flog
-            CommandRunner.ExecuteGenericFlightCommand<JekyllCreateCommand, JekyllCreateOptions>(leg.From, leg.To, settings);
-            CommandRunner.ExecuteCommand<JekyllBuildCommand, JekyllBuildOptions>(settings);
+            CommandRunner.ExecuteGenericFlightCommand<FlogCreateCommand, FlogCreateOptions>(leg.From, leg.To, settings);
+            CommandRunner.ExecuteCommand<FlogBuildCommand, FlogBuildOptions>(settings);
         }
     }
 }
