@@ -4,15 +4,13 @@ using TheFipster.Aviation.Domain;
 using TheFipster.Aviation.Domain.Enums;
 using TheFipster.Aviation.Domain.OurAirports;
 using TheFipster.Aviation.Modules.Airports.Components;
-using TheFipster.Aviation.Modules.Jekyll.Components;
-using TheFipster.Aviation.Modules.Jekyll.Model;
+using TheFipster.Aviation.Modules.Flog.Components;
+using TheFipster.Aviation.Modules.Flog.Model;
 
-namespace TheFipster.Aviation.Modules.Jekyll
+namespace TheFipster.Aviation.Modules.Flog
 {
-    public class JekyllExporter
+    public class FlogExporter
     {
-        private string jekyllRoot;
-
         private readonly string assetFolder;
         private readonly string dataFolder;
         private readonly string captureFolder;
@@ -26,7 +24,7 @@ namespace TheFipster.Aviation.Modules.Jekyll
         private readonly JsonReader<FlightImport> flightReader;
         private readonly OurAirportFinder airports;
 
-        public JekyllExporter(string jekyllFolder, string airportFile)
+        public FlogExporter(string flogFolder, string airportFile)
         {
             this.airportFile = airportFile;
 
@@ -35,11 +33,10 @@ namespace TheFipster.Aviation.Modules.Jekyll
             flightReader = new JsonReader<FlightImport>();
             airports = new OurAirportFinder(new JsonReader<IEnumerable<OurAirport>>(), airportFile);
 
-            jekyllRoot = jekyllFolder;
-            postFolder = Path.Combine(jekyllRoot, "_posts");
-            dataFolder = Path.Combine(jekyllRoot, "_data");
+            postFolder = Path.Combine(flogFolder, "_posts");
+            dataFolder = Path.Combine(flogFolder, "_data");
 
-            assetFolder = Path.Combine(jekyllRoot, "assets");
+            assetFolder = Path.Combine(flogFolder, "assets");
             apiFolder = Path.Combine(assetFolder, "api");
             captureFolder = Path.Combine(assetFolder, "caps");
             replayFolder = Path.Combine(assetFolder, "replay");

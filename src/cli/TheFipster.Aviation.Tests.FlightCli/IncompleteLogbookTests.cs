@@ -28,7 +28,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
         {
             sandbox.AddSamples(DataRoot);
             sandbox.AddFolder("site");
-            sandbox.AddSettings(new { DataRoot, JekyllFolder = "site" });
+            sandbox.AddSettings(new { DataRoot, FlogFolder = "site" });
         }
 
         public void Dispose() => sandbox.Dispose();

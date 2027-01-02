@@ -19,7 +19,10 @@ namespace TheFipster.Aviation.OutputComparison
 
         private static readonly string[] verbs = ["import", "process", "flog"];
 
-        // older versions, which --old can name, don't create these
+        // what older versions, which --old can name, call the setting FlogFolder
+        private const string OldSiteSetting = "JekyllFolder";
+
+        // older versions don't create these
         private static readonly string[] siteFolders = ["_posts", "_data", "assets/api/flights"];
 
         /// <summary>
@@ -37,7 +40,8 @@ namespace TheFipster.Aviation.OutputComparison
             {
                 [Setting.FlightsFolder.Name] = FlightsFolder,
                 [Setting.OurAirportFile.Name] = AirportFile,
-                [Setting.JekyllFolder.Name] = SiteFolder,
+                [Setting.FlogFolder.Name] = SiteFolder,
+                [OldSiteSetting] = SiteFolder,
             }));
 
             var started = DateTime.UtcNow;

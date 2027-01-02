@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Model
+namespace TheFipster.Aviation.Modules.Flog.Model
 {
     public class FlightPlot<T>
     {

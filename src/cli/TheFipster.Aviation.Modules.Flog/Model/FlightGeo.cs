@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Text.Json.Serialization;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Model
+namespace TheFipster.Aviation.Modules.Flog.Model
 {
     internal class FlightGeo
     {

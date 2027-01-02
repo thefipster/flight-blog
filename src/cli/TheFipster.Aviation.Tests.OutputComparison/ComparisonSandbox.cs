@@ -17,7 +17,7 @@ namespace TheFipster.Aviation.Tests.OutputComparison
             copyFolder("Samples", "tour");
             Directory.CreateDirectory(PathTo("site"));
             Directory.CreateDirectory(PathTo("temp"));
-            File.WriteAllText(PathTo("flightcli.json"), JsonSerializer.Serialize(new { DataRoot = "tour", JekyllFolder = "site" }));
+            File.WriteAllText(PathTo("flightcli.json"), JsonSerializer.Serialize(new { DataRoot = "tour", FlogFolder = "site" }));
         }
 
         public string Root { get; }

@@ -65,6 +65,21 @@ namespace TheFipster.Aviation.Tests.OutputComparison
             sandbox.Leftovers.Should().BeEmpty();
         }
 
+        // flightcli called the setting JekyllFolder before it was named after the flog
+        [Fact]
+        public void VersionWithTheOldSettingName_IsComparedWithTheNewOne()
+        {
+            sandbox.AddRepository();
+            var file = sandbox.PathTo("repository/src/cli/TheFipster.Aviation.FlightCli/Program.cs");
+            File.WriteAllText(file, File.ReadAllText(file).Replace("FlogFolder", "JekyllFolder"));
+            sandbox.Commit("before");
+
+            var result = sandbox.Compare("--old", "before", "--new", "one");
+
+            result.ExitCode.Should().Be(NoDifferences, result.Output);
+            result.Output.Should().Contain("No differences in 3 flights");
+        }
+
         // the export takes the earlier one of the two times as the time a screenshot was taken
         [Fact]
         public void Copies_KeepTheCreationTime()

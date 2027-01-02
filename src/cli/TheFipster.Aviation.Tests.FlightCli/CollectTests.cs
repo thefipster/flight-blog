@@ -197,7 +197,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
             {
                 DataRoot = "tour",
                 ScreenshotFolder = "captures",
-                JekyllFolder = "site",
+                FlogFolder = "site",
                 SimToolkitProDatabaseFile = database,
             });
     }

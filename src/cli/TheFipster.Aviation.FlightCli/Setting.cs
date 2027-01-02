@@ -14,7 +14,8 @@
     /// <param name="Kind">What the value has to be to be valid.</param>
     /// <param name="PathInDataRoot">Default location inside the data root; null if the setting has no default.</param>
     /// <param name="IsOptional">Whether commands run without a valid value. They handle a missing one themselves.</param>
-    public sealed record Setting(string Name, SettingKind Kind, string? PathInDataRoot = null, bool IsOptional = false)
+    /// <param name="FormerName">Key the setting had before it was renamed. It isn't read, only named when the setting is missing.</param>
+    public sealed record Setting(string Name, SettingKind Kind, string? PathInDataRoot = null, bool IsOptional = false, string? FormerName = null)
     {
         /// <summary>
         /// The folder that contains the flight data. The settings with a default path are derived from it.
@@ -42,9 +43,9 @@
         public static readonly Setting ScreenshotFolder = new("ScreenshotFolder", SettingKind.Folder);
 
         /// <summary>
-        /// Root folder of the Jekyll project.
+        /// Root folder of the flog, the site that shows the flights.
         /// </summary>
-        public static readonly Setting JekyllFolder = new("JekyllFolder", SettingKind.Folder);
+        public static readonly Setting FlogFolder = new("FlogFolder", SettingKind.Folder, FormerName: "JekyllFolder");
 
         /// <summary>
         /// SimToolkitPro database, usually called userdata.db. Without it, new flights have no landing details.

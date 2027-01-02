@@ -26,7 +26,7 @@ namespace TheFipster.Aviation.FlightCli
         public string OurAirportFile => get(Setting.OurAirportFile);
         public string NavigraphFolder => get(Setting.NavigraphFolder);
         public string ScreenshotFolder => get(Setting.ScreenshotFolder);
-        public string JekyllFolder => get(Setting.JekyllFolder);
+        public string FlogFolder => get(Setting.FlogFolder);
         public string SimbriefPilotId => get(Setting.SimbriefPilotId);
 
         /// <summary>
@@ -56,6 +56,9 @@ namespace TheFipster.Aviation.FlightCli
             var value = read(setting);
             if (value != null)
                 return value;
+
+            if (setting.FormerName != null && values.Value[setting.FormerName] != null)
+                throw new SettingsException($"The setting '{setting.Name}' is missing in {file.Value}. It replaces '{setting.FormerName}', which is still in the file: rename it.");
 
             if (setting.PathInDataRoot == null)
                 throw new SettingsException($"The setting '{setting.Name}' is missing in {file.Value}.");

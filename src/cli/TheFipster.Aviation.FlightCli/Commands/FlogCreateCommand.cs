@@ -1,26 +1,26 @@
 ﻿using TheFipster.Aviation.FlightCli.Abstractions;
 using TheFipster.Aviation.FlightCli.Extensions;
 using TheFipster.Aviation.FlightCli.Options;
-using TheFipster.Aviation.Modules.Jekyll;
+using TheFipster.Aviation.Modules.Flog;
 
 namespace TheFipster.Aviation.FlightCli.Commands
 {
     /// <summary>
-    /// Takes every file it needs to generate the output files for jekyll.
+    /// Takes every file it needs to generate the output files for the flog.
     /// </summary>
-    internal class JekyllCreateCommand : IFlightCommand<JekyllCreateOptions>
+    internal class FlogCreateCommand : IFlightCommand<FlogCreateOptions>
     {
-        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder, Setting.JekyllFolder, Setting.OurAirportFile];
+        public IEnumerable<Setting> RequiredSettings => [Setting.FlightsFolder, Setting.FlogFolder, Setting.OurAirportFile];
 
-        public void Run(JekyllCreateOptions options, Settings settings)
+        public void Run(FlogCreateOptions options, Settings settings)
         {
-            Console.WriteLine("Generating output for Jekyll.");
+            Console.WriteLine("Generating output for the flog.");
 
             var folders = options.GetFlightFolders(settings.FlightsFolder);
-            var jekyllExporter = new JekyllExporter(settings.JekyllFolder, settings.OurAirportFile);
+            var flogExporter = new FlogExporter(settings.FlogFolder, settings.OurAirportFile);
 
             Console.WriteLine("Generating combined output.");
-            jekyllExporter.ExportCombined(settings.FlightsFolder);
+            flogExporter.ExportCombined(settings.FlightsFolder);
 
             Console.WriteLine("Generating per flight output.");
             Parallel.ForEach(folders, folder =>
@@ -28,7 +28,7 @@ namespace TheFipster.Aviation.FlightCli.Commands
 
                 try
                 {
-                    jekyllExporter.ExportFlight(folder);
+                    flogExporter.ExportFlight(folder);
                     Console.WriteLine($"\t {folder}");
                 }
                 catch (FileNotFoundException) when (!options.HasFlight())

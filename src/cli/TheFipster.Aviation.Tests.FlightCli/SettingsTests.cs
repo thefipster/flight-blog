@@ -20,7 +20,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
         [InlineData("import")]
         [InlineData("process")]
         [InlineData("flog")]
-        [InlineData("jekyll")]
+        [InlineData("build")]
         [InlineData("scan")]
         public void MissingSettingsFile_FailsAndNamesTheFile(params string[] command)
         {
@@ -115,12 +115,28 @@ namespace TheFipster.Aviation.Tests.FlightCli
         public void MissingSetting_FailsAndNamesTheSetting()
         {
             sandbox.AddFolder("tour", "Worldtour", "Flights");
-            sandbox.AddSettings(new { DataRoot = "tour", JekyllFolder = " " });
+            sandbox.AddSettings(new { DataRoot = "tour", FlogFolder = " " });
 
-            var result = sandbox.Run("jekyll");
+            var result = sandbox.Run("build");
 
             result.ExitCode.Should().NotBe(0);
-            result.Output.Should().Contain("'JekyllFolder' is missing");
+            result.Output.Should().Contain("'FlogFolder' is missing");
+        }
+
+        [Theory]
+        [InlineData("flog")]
+        [InlineData("build")]
+        public void SettingWithItsOldName_FailsAndNamesBoth(string command)
+        {
+            sandbox.AddFolder("tour", "Worldtour", "Flights");
+            sandbox.AddFolder("site");
+            sandbox.AddSettings(new { DataRoot = "tour", JekyllFolder = "site" });
+
+            var result = sandbox.Run(command);
+
+            result.ExitCode.Should().NotBe(0);
+            result.Output.Should().Contain("'FlogFolder' is missing").And.Contain("replaces 'JekyllFolder'");
+            result.Output.Should().NotContain("   at ");
         }
 
         [Fact]
@@ -187,8 +203,10 @@ namespace TheFipster.Aviation.Tests.FlightCli
             result.Output.Should().Contain("importing csv files").And.NotContain("nowhere.json");
         }
 
-        [Fact]
-        public void CommandThatStartsOthers_ChecksTheirSettingsBeforeItStartsWork()
+        [Theory]
+        [InlineData("new", "Manual flight planning mode")]
+        [InlineData("dispatch", "Simbrief dispatcher mode")]
+        public void CommandThatStartsOthers_ChecksTheirSettingsBeforeItStartsWork(string command, string welcome)
         {
             sandbox.AddFolder("tour", "Worldtour", "Flights");
             var route = sandbox.AddFile("", "tour", "Data", "Navigraph", "route.kml");
@@ -199,14 +217,15 @@ namespace TheFipster.Aviation.Tests.FlightCli
                 DataRoot = "tour",
                 ScreenshotFolder = sandbox.AddFolder("captures"),
                 SimToolkitProDatabaseFile = database,
-                JekyllFolder = sandbox.PathTo("no-site"),
+                FlogFolder = sandbox.PathTo("no-site"),
+                SimbriefPilotId = "0",
             });
 
-            var result = sandbox.Run("new");
+            var result = sandbox.Run(command);
 
             result.ExitCode.Should().NotBe(0);
-            result.Output.Should().Contain("'JekyllFolder'").And.Contain(sandbox.PathTo("no-site"));
-            result.Output.Should().NotContain("Manual flight planning mode");
+            result.Output.Should().Contain("'FlogFolder'").And.Contain(sandbox.PathTo("no-site"));
+            result.Output.Should().NotContain(welcome);
             File.Exists(route).Should().BeTrue();
         }
     }

@@ -1,4 +1,4 @@
-﻿namespace TheFipster.Aviation.Modules.Jekyll.Model
+﻿namespace TheFipster.Aviation.Modules.Flog.Model
 {
     public class Post
     {

@@ -4,7 +4,7 @@ using TheFipster.Aviation.FlightCli.Options;
 
 namespace TheFipster.Aviation.FlightCli.Commands
 {
-    public class JekyllBuildCommand : ICommand<JekyllBuildOptions>
+    public class FlogBuildCommand : ICommand<FlogBuildOptions>
     {
         /// <summary>
         /// Asks the Docker server for its version, which fails if only the client is there.
@@ -12,17 +12,17 @@ namespace TheFipster.Aviation.FlightCli.Commands
         private const string DockerCheck = "docker version --format \"Docker {{.Server.Version}}\"";
         private const string SiteBuild = "npm run build";
 
-        public IEnumerable<Setting> RequiredSettings => [Setting.JekyllFolder];
+        public IEnumerable<Setting> RequiredSettings => [Setting.FlogFolder];
 
-        public void Run(JekyllBuildOptions options, Settings settings)
+        public void Run(FlogBuildOptions options, Settings settings)
         {
-            Console.WriteLine(JekyllBuildOptions.Welcome);
+            Console.WriteLine(FlogBuildOptions.Welcome);
             Console.WriteLine();
 
-            if (runTerminalCommand(DockerCheck, settings.JekyllFolder) != 0)
+            if (runTerminalCommand(DockerCheck, settings.FlogFolder) != 0)
                 throw new SiteBuildException("Docker isn't running or isn't installed. Start Docker Desktop and try again.");
 
-            var exitCode = runTerminalCommand(SiteBuild, settings.JekyllFolder);
+            var exitCode = runTerminalCommand(SiteBuild, settings.FlogFolder);
             if (exitCode != 0)
                 throw new SiteBuildException($"'{SiteBuild}' failed with exit code {exitCode}.");
         }
