@@ -5,6 +5,11 @@ a flight log.
 
 ## Language
 
+**Flog**:
+The flight log: the site that shows the flights of the tour. Names in the CLI use this word, not the tool that builds the
+site.
+_Avoid_: Jekyll site, blog
+
 **Telemetry record**:
 The position, speeds, altitudes, fuel, engine and aircraft state at one moment of a flight.
 _Avoid_: tick, sample

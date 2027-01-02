@@ -4,7 +4,7 @@ Bloglike Microsoft Flight Simulator Tracking System
 
 ## Flight Cli
 
-Command line interface to track your flight and output data to be used by jekyll.
+Command line interface to track your flight and output data for the flog, the site that shows your flights.
 
 ### Setup
 
@@ -19,8 +19,9 @@ The CLI needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.
    | `OurAirportFile` | `Data/OurAirports/export/ourairports.json` |
    | `NavigraphFolder` | `Data/Navigraph` |
 
-3. Fill in the settings outside the data root: `ScreenshotFolder`, `JekyllFolder` and `SimbriefPilotId`. A command checks
-   only the settings it uses, so you can leave out what you don't need yet. `SimToolkitProDatabaseFile` is optional:
+3. Fill in the settings outside the data root: `ScreenshotFolder`, `FlogFolder` and `SimbriefPilotId`. A command checks
+   only the settings it uses, so you can leave out what you don't need yet. `FlogFolder` used to be called `JekyllFolder`:
+   rename it if your file still has the old name. `SimToolkitProDatabaseFile` is optional:
    without SimToolkitPro data, `collect` prints a warning and new flights have no landing details.
 4. From `src/cli/`, run `dotnet run --project TheFipster.Aviation.FlightCli -- --help` to list the commands.
 
@@ -45,7 +46,7 @@ don't have to install Ruby.
 
 1. From `src/flog/`, run `npm ci` once.
 2. Start Docker Desktop.
-3. From `src/cli/`, run `dotnet run --project TheFipster.Aviation.FlightCli -- jekyll`. It needs the `JekyllFolder` setting.
+3. From `src/cli/`, run `dotnet run --project TheFipster.Aviation.FlightCli -- build`. It needs the `FlogFolder` setting.
    `npm run build` in `src/flog/` does the same without the CLI.
 
 The site is written to `src/flog/_site`. The first build takes longer, because it creates the container image.

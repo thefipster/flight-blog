@@ -1,8 +1,8 @@
 ﻿using System.Text.Json.Serialization;
 using TheFipster.Aviation.Domain.Geo;
-using TheFipster.Aviation.Modules.Jekyll.Components;
+using TheFipster.Aviation.Modules.Flog.Components;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Model
+namespace TheFipster.Aviation.Modules.Flog.Model
 {
     internal class UriLocation : Location
     {

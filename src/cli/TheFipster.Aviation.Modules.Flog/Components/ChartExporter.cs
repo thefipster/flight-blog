@@ -3,9 +3,9 @@ using TheFipster.Aviation.CoreCli;
 using TheFipster.Aviation.CoreCli.Extensions;
 using TheFipster.Aviation.Domain;
 using TheFipster.Aviation.Domain.Enums;
-using TheFipster.Aviation.Modules.Jekyll.Model;
+using TheFipster.Aviation.Modules.Flog.Model;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Components
+namespace TheFipster.Aviation.Modules.Flog.Components
 {
     public class ChartExporter
     {

@@ -3,7 +3,7 @@ using TheFipster.Aviation.Domain;
 using TheFipster.Aviation.Domain.OurAirports;
 using TheFipster.Aviation.Modules.Airports.Components;
 
-namespace TheFipster.Aviation.Modules.Jekyll.Model
+namespace TheFipster.Aviation.Modules.Flog.Model
 {
     public class FrontMatter
     {

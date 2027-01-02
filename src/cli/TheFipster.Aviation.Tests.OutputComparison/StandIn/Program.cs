@@ -12,7 +12,7 @@ var changed = Version == "two";
 var settings = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(settingsFile))!;
 var root = Path.GetDirectoryName(settingsFile)!;
 var flights = Path.GetFullPath(settings["FlightsFolder"], root);
-var site = Path.GetFullPath(settings["JekyllFolder"], root);
+var site = Path.GetFullPath(settings["FlogFolder"], root);
 
 if (Version == "broken" && verb == "process")
 {

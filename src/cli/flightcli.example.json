@@ -16,8 +16,8 @@
   // Optional: SimToolkitPro database, usually called userdata.db. Without it, new flights have no landing details.
   "SimToolkitProDatabaseFile": "",
 
-  // Folder of the Jekyll site.
-  "JekyllFolder": "../flog",
+  // Folder of the flog, the site that shows the flights.
+  "FlogFolder": "../flog",
 
   // Pilot ID of your Simbrief account.
   "SimbriefPilotId": ""

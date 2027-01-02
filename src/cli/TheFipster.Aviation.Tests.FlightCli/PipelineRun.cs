@@ -40,7 +40,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
                 File.WriteAllText(PathInFlight(RecordingAndSimToolkitPro, "Landing.mp4"), LandingReplay);
                 // as on a fresh clone, none of the folders that flog writes to exist
                 sandbox.AddFolder("site");
-                sandbox.AddSettings(new { DataRoot = dataRoot, JekyllFolder = "site" });
+                sandbox.AddSettings(new { DataRoot = dataRoot, FlogFolder = "site" });
 
                 sandbox.RunSuccessfully("import");
                 sandbox.RunSuccessfully("process");

@@ -68,8 +68,8 @@ static int executeCommand(string[] args)
         .WithParsed<ImportCombinerOptions>(options => run(new ImportCombinerCommand(), options))
         .WithParsed<ImportProcessorOptions>(options => run(new ImportProcessorCommand(), options))
 
-        .WithParsed<JekyllCreateOptions>(options => run(new JekyllCreateCommand(), options))
-        .WithParsed<JekyllBuildOptions>(options => run(new JekyllBuildCommand(), options))
+        .WithParsed<FlogCreateOptions>(options => run(new FlogCreateCommand(), options))
+        .WithParsed<FlogBuildOptions>(options => run(new FlogBuildCommand(), options))
 
         .WithParsed<OurAirportsFilterOptions>(options => run(new OurAirportsFilterCommand(), options))
         .WithParsed<ScanFolderOptions>(options => run(new ScanFolderCommand(), options))

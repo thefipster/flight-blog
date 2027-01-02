@@ -60,7 +60,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
             sandbox.AddFolder("tour", "Worldtour", "Flights");
             sandbox.AddFolder("site");
             sandbox.AddFile("""[{ "Ident": "EDDL", "Type": "balloonport" }]""", "tour", "Data", "OurAirports", "export", "ourairports.json");
-            sandbox.AddSettings(new { DataRoot = "tour", JekyllFolder = "site" });
+            sandbox.AddSettings(new { DataRoot = "tour", FlogFolder = "site" });
 
             var result = sandbox.Run("flog");
 
@@ -73,7 +73,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
         {
             addSite(buildScript: "exit 0");
 
-            var result = sandbox.Run("jekyll");
+            var result = sandbox.Run("build");
 
             result.ExitCode.Should().Be(0, result.Output);
         }
@@ -83,7 +83,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
         {
             addSite(buildScript: "exit 3");
 
-            var result = sandbox.Run("jekyll");
+            var result = sandbox.Run("build");
 
             result.ExitCode.Should().NotBe(0);
             result.Output.Should().Contain("failed with exit code 3").And.NotContain("Finished");
@@ -94,7 +94,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
         {
             addSite(buildScript: "echo page.html is broken 1>&2 && exit 3");
 
-            var result = sandbox.Run("jekyll");
+            var result = sandbox.Run("build");
 
             result.ExitCode.Should().NotBe(0);
             result.Output.Split('\n').Should().Contain(line => line.Trim() == "page.html is broken");
@@ -106,7 +106,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
             addSite(buildScript: "echo npm was started");
             sandbox.AddProgram("docker", "echo failed to connect to the docker API 1>&2\r\nexit /b 1");
 
-            var result = sandbox.Run("jekyll");
+            var result = sandbox.Run("build");
 
             result.ExitCode.Should().NotBe(0);
             result.Output.Should().Contain("Docker isn't running")
@@ -126,6 +126,17 @@ namespace TheFipster.Aviation.Tests.FlightCli
             (result.ExitCode == 0).Should().Be(succeeds, result.Output);
         }
 
+        [Fact]
+        public void FormerBuildCommand_IsUnknown()
+        {
+            addSite(buildScript: "echo npm was started");
+
+            var result = sandbox.Run("jekyll");
+
+            result.ExitCode.Should().NotBe(0);
+            result.Output.Should().Contain("'jekyll' is not recognized").And.NotContain("npm was started");
+        }
+
         private void addFlightWithoutImport()
         {
             sandbox.AddFolder("tour", "Worldtour", "Flights", "0001 - EDDL - EDDF");
@@ -136,7 +147,7 @@ namespace TheFipster.Aviation.Tests.FlightCli
         private void addSite(string buildScript)
         {
             sandbox.AddFile($$"""{ "scripts": { "build": "{{buildScript}}" } }""", "site", "package.json");
-            sandbox.AddSettings(new { JekyllFolder = "site" });
+            sandbox.AddSettings(new { FlogFolder = "site" });
             sandbox.AddProgram("docker", "exit /b 0");
         }
     }
